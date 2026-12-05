@@ -1,0 +1,33 @@
+.gada-book {--booking-red:#641e25;--booking-ink:#322b25;--booking-line:#c9bca6;--booking-green:#204738;max-width:52rem;margin:auto;padding:clamp(2rem,6vw,5rem) clamp(1rem,4vw,2rem);color:var(--booking-ink)}
+.gada-book *, .gada-book *::before,.gada-book *::after{box-sizing:border-box}
+.gada-book [hidden]{display:none!important}
+.booking-head{margin-bottom:1.5rem}
+.booking-head h1{font-family:var(--heading,Georgia),Georgia,serif;color:var(--booking-red);font-size:clamp(3rem,8vw,5.5rem);line-height:1;margin:0 0 .7rem}
+.booking-head p,.booking-panel p,.owner-row p{line-height:1.55}
+.booking-panel,.owner-row{background:#fffcf4;border:1px solid var(--booking-line);border-radius:.55rem;padding:clamp(1rem,4vw,2rem)}
+.booking-panel h2,.owner-row h2{color:var(--booking-red);font-family:Georgia,serif;margin:0 0 .6rem}
+.demo-note{border-left:3px solid #a37333;background:#f4eddb;color:#473914;padding:.8rem 1rem;margin:0 0 1.5rem}
+.gada-book label,.gada-book legend{font-weight:650;font-size:1rem;color:var(--booking-ink)}
+.gada-book label{display:block}
+.gada-book fieldset{padding:0;margin:0 0 1.4rem;border:0;min-width:0}
+.gada-book legend{margin-bottom:.7rem}
+.gada-book input:not([type=radio]),.gada-book select,.gada-book textarea{width:100%;min-width:0;display:block;border:1px solid #958b79;border-radius:.28rem;padding:.65rem .7rem;font:inherit;font-weight:400;color:#292824;background:#fffef9;min-height:46px;margin-top:.4rem;line-height:1.35}
+.gada-book select{appearance:none;padding-right:2.2rem;background:#fffef9 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='10' viewBox='0 0 16 10'%3E%3Cpath d='m2 2 6 6 6-6' fill='none' stroke='%23414438' stroke-width='2'/%3E%3C/svg%3E") right .75rem center/12px no-repeat}
+.gada-book input[type=radio]{width:1rem;height:1rem;accent-color:var(--booking-red)}
+.gada-book textarea{resize:vertical}.gada-book :focus-visible{outline:3px solid #236751;outline-offset:3px}
+.booking-type label{display:inline-flex;align-items:center;gap:.32rem;margin-right:.45rem;margin-bottom:.35rem;min-height:46px;border:1px solid var(--booking-line);padding:.35rem .65rem;border-radius:.3rem;cursor:pointer}
+.booking-type label:has(input:checked){background:#f1e1d5;border-color:var(--booking-red);color:var(--booking-red)}
+.booking-grid,.booking-item-picker{display:grid;gap:1rem;align-items:end;margin-bottom:1.25rem}.booking-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.booking-item-picker{grid-template-columns:minmax(0,1fr) 5rem auto}
+.gada-book .booking-primary,.gada-book .booking-light,.gada-book .booking-text{display:inline-flex;align-items:center;justify-content:center;min-height:46px;border-radius:.3rem;padding:.65rem 1rem;font:inherit;font-weight:650;line-height:1.35;cursor:pointer;text-decoration:none;transition:transform .1s}
+.gada-book .booking-primary{background:var(--booking-red);color:white;border:1px solid var(--booking-red)}
+.gada-book .booking-light{background:#fffaf0;color:var(--booking-green);border:1px solid #8d9889}
+.gada-book .booking-text{padding:.25rem .5rem;color:var(--booking-red);background:transparent;border:0;text-decoration:underline}
+.gada-book button:active{transform:translateY(1px)}.gada-book button:disabled{opacity:.65;cursor:wait}
+#owner-form button{margin-top:1rem}#booking-success .booking-light{margin:.35rem}.booking-feedback{color:var(--booking-red);font-weight:600}.booking-feedback:empty{margin:0}#gada-book-form>.booking-primary{margin-top:1rem}
+#picked-items{padding:0;list-style:none}#picked-items li{display:flex;align-items:center;justify-content:space-between;gap:.5rem;border-bottom:1px solid var(--booking-line);padding:.25rem 0}
+.booking-receipt{display:grid;grid-template-columns:auto 1fr;gap:.6rem 1.5rem;margin:1.5rem 0}.booking-receipt dt{font-weight:650}.booking-receipt dd{margin:0;overflow-wrap:anywhere}
+.gada-owner{max-width:65rem}#owner-login{max-width:32rem}
+.owner-toolbar,.owner-actions{display:flex;gap:.65rem;align-items:end;flex-wrap:wrap;margin-bottom:1.5rem}.owner-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:.65rem;margin:1.25rem 0}.owner-stats div{padding:.8rem;border:1px solid var(--booking-line);border-radius:.35rem}.owner-stats span,.owner-stats strong{display:block}.owner-stats strong{font-size:1.6rem;color:var(--booking-green);margin-top:.3rem}
+.owner-row{margin:1rem 0;overflow-wrap:anywhere}.owner-row>a{min-height:44px;display:inline-flex;align-items:center;color:var(--booking-green)}.owner-row p{margin:.45rem 0}.owner-actions{margin:.7rem 0 0}.owner-new{animation:incoming 18s ease-out}@keyframes incoming{0%,60%{background:#e4efdc;outline:2px solid #326143}100%{background:#fffcf4;outline-color:transparent}}
+@media(max-width:600px){.booking-grid,.booking-item-picker{grid-template-columns:minmax(0,1fr)}.booking-item-picker{gap:.65rem}.owner-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.booking-receipt{grid-template-columns:1fr;gap:.25rem}.booking-receipt dd{margin-bottom:.6rem}.booking-type label{display:flex;margin-right:0}}
+@media(prefers-reduced-motion:reduce){.owner-new{animation:none;border-left:5px solid #326143}.gada-book button{transition:none}}

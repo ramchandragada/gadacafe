@@ -1,0 +1,1 @@
+{"name":"gada-cafe","private":true,"type":"module","scripts":{"build":"node scripts/build.mjs","dev":"node scripts/preview.mjs"},"devDependencies":{"esbuild":"^0.28.2"}}

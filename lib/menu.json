@@ -1,0 +1,941 @@
+[
+  {
+    "id": "hot-beverages",
+    "name": "Hot Beverages",
+    "image": "/images/category-1.webp",
+    "alt": "A steaming glass of Irani chai on the cafe table",
+    "items": [
+      {
+        "id": "tea",
+        "name": "Tea",
+        "price": "37",
+        "diet": "Veg",
+        "bestseller": true,
+        "description": "House Irani chai"
+      },
+      {
+        "id": "spl-tea",
+        "name": "Spl. Tea",
+        "price": "55",
+        "diet": "Veg"
+      },
+      {
+        "id": "coffee",
+        "name": "Coffee",
+        "price": "55",
+        "diet": "Veg"
+      },
+      {
+        "id": "milk-single-double",
+        "name": "Milk (single/double)",
+        "price": "55/65",
+        "diet": "Veg"
+      },
+      {
+        "id": "bournvita",
+        "name": "Bournvita",
+        "price": "70",
+        "diet": "Veg"
+      },
+      {
+        "id": "hot-chocolate",
+        "name": "Hot Chocolate",
+        "price": "100",
+        "diet": "Veg"
+      },
+      {
+        "id": "black-tea",
+        "name": "Black Tea",
+        "price": "65",
+        "diet": "Veg"
+      },
+      {
+        "id": "green-tea",
+        "name": "Green Tea",
+        "price": "60",
+        "diet": "Veg"
+      },
+      {
+        "id": "irani-saffron-tea",
+        "name": "Irani Saffron Tea",
+        "price": "80",
+        "diet": "Veg"
+      }
+    ]
+  },
+  {
+    "id": "bakery",
+    "name": "Bakery",
+    "image": "/images/category-2.webp",
+    "alt": "Fresh Irani bakery cakes and biscuits",
+    "items": [
+      {
+        "id": "cream-roll",
+        "name": "Cream Roll",
+        "price": "35",
+        "diet": "Veg"
+      },
+      {
+        "id": "apricot-cake",
+        "name": "Apricot Cake",
+        "price": "80",
+        "diet": "Veg"
+      },
+      {
+        "id": "coconut-cake",
+        "name": "Coconut Cake",
+        "price": "55",
+        "diet": "Veg"
+      },
+      {
+        "id": "jam-roll",
+        "name": "Jam Roll",
+        "price": "55",
+        "diet": "Veg"
+      },
+      {
+        "id": "mawa-cake",
+        "name": "Mawa Cake",
+        "price": "55",
+        "diet": "Egg"
+      },
+      {
+        "id": "lamington-cake",
+        "name": "Lamington Cake",
+        "price": "65",
+        "diet": "Veg"
+      },
+      {
+        "id": "nankatai",
+        "name": "Nankatai",
+        "price": "55",
+        "diet": "Veg"
+      },
+      {
+        "id": "roat",
+        "name": "Roat",
+        "price": "55",
+        "diet": "Veg"
+      },
+      {
+        "id": "chocolate-brownie",
+        "name": "Chocolate Brownie",
+        "price": "70",
+        "diet": "Veg"
+      },
+      {
+        "id": "bakery-products-200g",
+        "name": "Bakery Products (200g)",
+        "price": "110",
+        "diet": "Veg"
+      },
+      {
+        "id": "plum-walnut-marble-mawa-cake",
+        "name": "Plum / Walnut / Marble / Mawa Cake",
+        "price": "200",
+        "diet": "Egg"
+      }
+    ]
+  },
+  {
+    "id": "bun-broon-bread-toast",
+    "name": "Bun, Broon, Bread & Toast",
+    "image": "/images/category-3.webp",
+    "alt": "Buttered bun maska from the bakery",
+    "items": [
+      {
+        "id": "bun-maska",
+        "name": "Bun Maska",
+        "price": "60",
+        "diet": "Veg",
+        "bestseller": true
+      },
+      {
+        "id": "bun-maska-jam",
+        "name": "Bun Maska Jam",
+        "price": "70",
+        "diet": "Veg"
+      },
+      {
+        "id": "cheese-bun-maska",
+        "name": "Cheese Bun Maska",
+        "price": "85",
+        "diet": "Veg"
+      },
+      {
+        "id": "broon-maska",
+        "name": "Broon Maska",
+        "price": "50",
+        "diet": "Veg"
+      },
+      {
+        "id": "broon-maska-jam",
+        "name": "Broon Maska Jam",
+        "price": "60",
+        "diet": "Veg"
+      },
+      {
+        "id": "bread-butter",
+        "name": "Bread Butter",
+        "price": "50",
+        "diet": "Veg"
+      },
+      {
+        "id": "bread-butter-jam",
+        "name": "Bread Butter Jam",
+        "price": "60",
+        "diet": "Veg"
+      },
+      {
+        "id": "cheese-sandwich",
+        "name": "Cheese Sandwich",
+        "price": "85",
+        "diet": "Veg"
+      },
+      {
+        "id": "toast-butter",
+        "name": "Toast Butter",
+        "price": "60",
+        "diet": "Veg"
+      },
+      {
+        "id": "toast-butter-jam",
+        "name": "Toast Butter Jam",
+        "price": "70",
+        "diet": "Veg"
+      },
+      {
+        "id": "toast-honey",
+        "name": "Toast Honey",
+        "price": "85",
+        "diet": "Veg"
+      },
+      {
+        "id": "cheese-toast",
+        "name": "Cheese Toast",
+        "price": "100",
+        "diet": "Veg"
+      },
+      {
+        "id": "chilly-cheese-toast",
+        "name": "Chilly Cheese Toast",
+        "price": "110",
+        "diet": "Veg"
+      },
+      {
+        "id": "baked-beans-on-toast",
+        "name": "Baked Beans on Toast",
+        "price": "100",
+        "diet": "Veg"
+      },
+      {
+        "id": "bun-broon-slice-bread-plain",
+        "name": "Bun / Broon / Slice Bread (Plain)",
+        "price": "35/25/8",
+        "diet": "Veg"
+      }
+    ]
+  },
+  {
+    "id": "croissants",
+    "name": "Croissants",
+    "image": "/images/category-4.webp",
+    "alt": "Golden, flaky croissants",
+    "items": [
+      {
+        "id": "butter-croissant",
+        "name": "Butter Croissant",
+        "price": "100",
+        "diet": "Veg"
+      },
+      {
+        "id": "chocolate-croissant",
+        "name": "Chocolate Croissant",
+        "price": "120",
+        "diet": "Veg"
+      },
+      {
+        "id": "cheese-croissant",
+        "name": "Cheese Croissant",
+        "price": "130",
+        "diet": "Veg"
+      }
+    ]
+  },
+  {
+    "id": "breakfast",
+    "name": "Breakfast",
+    "image": "/images/category-5.webp",
+    "alt": "Akuri and bread for breakfast",
+    "items": [
+      {
+        "id": "chicken-kheema",
+        "name": "Chicken Kheema",
+        "price": "185",
+        "diet": "Non-veg"
+      },
+      {
+        "id": "chicken-kheema-gotala",
+        "name": "Chicken Kheema Gotala",
+        "price": "195",
+        "diet": "Non-veg"
+      },
+      {
+        "id": "mutton-kheema",
+        "name": "Mutton Kheema",
+        "price": "255",
+        "diet": "Non-veg"
+      },
+      {
+        "id": "mutton-kheema-gotala",
+        "name": "Mutton Kheema Gotala",
+        "price": "265",
+        "diet": "Non-veg"
+      },
+      {
+        "id": "kheema-par-edu",
+        "name": "Kheema Par Edu",
+        "price": "195/265",
+        "diet": "Non-veg"
+      },
+      {
+        "id": "bheja-fry-masala",
+        "name": "Bheja Fry / Masala",
+        "price": "265",
+        "diet": "Non-veg"
+      },
+      {
+        "id": "omelette",
+        "name": "Omelette",
+        "price": "75",
+        "diet": "Egg"
+      },
+      {
+        "id": "cheese-omelette",
+        "name": "Cheese Omelette",
+        "price": "115",
+        "diet": "Egg"
+      },
+      {
+        "id": "egg-white-omelette",
+        "name": "Egg White Omelette",
+        "price": "110",
+        "diet": "Egg"
+      },
+      {
+        "id": "egg-white-masala-omelette",
+        "name": "Egg White Masala Omelette",
+        "price": "135",
+        "diet": "Egg"
+      },
+      {
+        "id": "chicken-masala-omelette",
+        "name": "Chicken Masala Omelette",
+        "price": "150",
+        "diet": "Non-veg"
+      },
+      {
+        "id": "chicken-cheese-masala-omelette",
+        "name": "Chicken Cheese Masala Omelette",
+        "price": "170",
+        "diet": "Non-veg"
+      },
+      {
+        "id": "chicken-cheese-omelette",
+        "name": "Chicken Cheese Omelette",
+        "price": "165",
+        "diet": "Non-veg"
+      },
+      {
+        "id": "masala-omelette",
+        "name": "Masala Omelette",
+        "price": "115",
+        "diet": "Egg"
+      },
+      {
+        "id": "masala-cheese-omelette",
+        "name": "Masala Cheese Omelette",
+        "price": "145",
+        "diet": "Egg"
+      },
+      {
+        "id": "half-fry",
+        "name": "Half Fry",
+        "price": "75",
+        "diet": "Egg"
+      },
+      {
+        "id": "full-fry-alta-palti",
+        "name": "Full Fry (Alta Palti)",
+        "price": "80",
+        "diet": "Egg"
+      },
+      {
+        "id": "veg-omelette",
+        "name": "Veg Omelette",
+        "price": "125",
+        "diet": "Egg"
+      },
+      {
+        "id": "veg-cheese-omelette",
+        "name": "Veg Cheese Omelette",
+        "price": "150",
+        "diet": "Egg"
+      },
+      {
+        "id": "paneer-bhurji",
+        "name": "Paneer Bhurji",
+        "price": "175",
+        "diet": "Veg"
+      },
+      {
+        "id": "egg-bhurji",
+        "name": "Egg Bhurji",
+        "price": "120",
+        "diet": "Egg"
+      },
+      {
+        "id": "cheese-egg-bhurji",
+        "name": "Cheese Egg Bhurji",
+        "price": "145",
+        "diet": "Egg"
+      },
+      {
+        "id": "chicken-bhurji",
+        "name": "Chicken Bhurji",
+        "price": "165",
+        "diet": "Non-veg"
+      },
+      {
+        "id": "chicken-cheese-bhurji",
+        "name": "Chicken Cheese Bhurji",
+        "price": "185",
+        "diet": "Non-veg"
+      },
+      {
+        "id": "akuri-parsi-bhurji",
+        "name": "Akuri (Parsi Bhurji)",
+        "price": "135",
+        "diet": "Egg",
+        "bestseller": true
+      },
+      {
+        "id": "scrambled-eggs",
+        "name": "Scrambled Eggs",
+        "price": "90",
+        "diet": "Egg"
+      },
+      {
+        "id": "kuku-sabzi-irani-omelette-dill-leaves-with-berries",
+        "name": "Kuku Sabzi (Irani Omelette, dill leaves with berries)",
+        "price": "155",
+        "diet": "Egg"
+      },
+      {
+        "id": "malai-plate",
+        "name": "Malai Plate",
+        "price": "135",
+        "diet": "Veg"
+      }
+    ]
+  },
+  {
+    "id": "snacks",
+    "name": "Snacks",
+    "image": "/images/category-6.webp",
+    "alt": "Cafe snacks on a marble table",
+    "items": [
+      {
+        "id": "bun-omelette",
+        "name": "Bun Omelette",
+        "price": "110",
+        "diet": "Egg"
+      },
+      {
+        "id": "bun-masala-omelette",
+        "name": "Bun Masala Omelette",
+        "price": "150",
+        "diet": "Egg"
+      },
+      {
+        "id": "bun-cheese-masala-omelette",
+        "name": "Bun Cheese Masala Omelette",
+        "price": "175",
+        "diet": "Egg"
+      },
+      {
+        "id": "bun-butter-omelette",
+        "name": "Bun Butter Omelette",
+        "price": "125",
+        "diet": "Egg"
+      },
+      {
+        "id": "bun-cheese-omelette",
+        "name": "Bun Cheese Omelette",
+        "price": "155",
+        "diet": "Egg"
+      },
+      {
+        "id": "chicken-cheese-bun-masala-omelette",
+        "name": "Chicken Cheese Bun Masala Omelette",
+        "price": "200",
+        "diet": "Non-veg"
+      },
+      {
+        "id": "bread-omelette",
+        "name": "Bread Omelette",
+        "price": "95",
+        "diet": "Egg"
+      },
+      {
+        "id": "bread-butter-omelette",
+        "name": "Bread Butter Omelette",
+        "price": "110",
+        "diet": "Egg"
+      },
+      {
+        "id": "bread-cheese-omelette",
+        "name": "Bread Cheese Omelette",
+        "price": "130",
+        "diet": "Egg"
+      },
+      {
+        "id": "toast-omelette",
+        "name": "Toast Omelette",
+        "price": "110",
+        "diet": "Egg"
+      },
+      {
+        "id": "toast-butter-omelette",
+        "name": "Toast Butter Omelette",
+        "price": "125",
+        "diet": "Egg"
+      },
+      {
+        "id": "cheese-toast-omelette",
+        "name": "Cheese Toast Omelette",
+        "price": "150",
+        "diet": "Egg"
+      },
+      {
+        "id": "chicken-mayo-sandwich",
+        "name": "Chicken Mayo Sandwich",
+        "price": "125",
+        "diet": "Non-veg"
+      },
+      {
+        "id": "chicken-samosa",
+        "name": "Chicken Samosa",
+        "price": "55",
+        "diet": "Non-veg"
+      },
+      {
+        "id": "veg-samosa",
+        "name": "Veg Samosa",
+        "price": "45",
+        "diet": "Veg"
+      },
+      {
+        "id": "french-toast",
+        "name": "French Toast",
+        "price": "115",
+        "diet": "Egg"
+      },
+      {
+        "id": "masala-french-toast",
+        "name": "Masala French Toast",
+        "price": "125",
+        "diet": "Egg"
+      }
+    ]
+  },
+  {
+    "id": "chicken-fish-chips",
+    "name": "Chicken, Fish & Chips",
+    "image": "/images/category-7.webp",
+    "alt": "Crisp fried fingers and chips",
+    "items": [
+      {
+        "id": "french-fries",
+        "name": "French Fries",
+        "price": "135",
+        "diet": "Veg"
+      },
+      {
+        "id": "cheese-french-fries",
+        "name": "Cheese French Fries",
+        "price": "155",
+        "diet": "Veg"
+      },
+      {
+        "id": "peri-peri-fries",
+        "name": "Peri Peri Fries",
+        "price": "155",
+        "diet": "Veg"
+      },
+      {
+        "id": "cheese-peri-peri-fries",
+        "name": "Cheese Peri Peri Fries",
+        "price": "185",
+        "diet": "Veg"
+      },
+      {
+        "id": "chicken-fingers",
+        "name": "Chicken Fingers",
+        "price": "175",
+        "diet": "Non-veg"
+      },
+      {
+        "id": "fish-fingers",
+        "name": "Fish Fingers",
+        "price": "245",
+        "diet": "Non-veg"
+      },
+      {
+        "id": "fish-fingers-chips",
+        "name": "Fish Fingers & Chips",
+        "price": "345",
+        "diet": "Non-veg"
+      }
+    ]
+  },
+  {
+    "id": "cutlets",
+    "name": "Cutlets",
+    "image": "/images/category-8.webp",
+    "alt": "Golden cutlets served fresh",
+    "items": [
+      {
+        "id": "veg-cutlet-2-pcs",
+        "name": "Veg Cutlet (2 pcs)",
+        "price": "135",
+        "diet": "Veg"
+      },
+      {
+        "id": "veg-cheese-cutlet-2-pcs",
+        "name": "Veg Cheese Cutlet (2 pcs)",
+        "price": "155",
+        "diet": "Veg"
+      },
+      {
+        "id": "chicken-cutlet-2-pcs",
+        "name": "Chicken Cutlet (2 pcs)",
+        "price": "155",
+        "diet": "Non-veg"
+      },
+      {
+        "id": "chicken-cheese-cutlet-2-pcs",
+        "name": "Chicken Cheese Cutlet (2 pcs)",
+        "price": "165",
+        "diet": "Non-veg"
+      },
+      {
+        "id": "mutton-cutlet-2-pcs",
+        "name": "Mutton Cutlet (2 pcs)",
+        "price": "165",
+        "diet": "Non-veg"
+      }
+    ]
+  },
+  {
+    "id": "cheesy-grill",
+    "name": "Cheesy Grill",
+    "image": "/images/category-9.webp",
+    "alt": "Toasted grilled sandwiches",
+    "items": [
+      {
+        "id": "grilled-bun-maska",
+        "name": "Grilled Bun Maska",
+        "price": "105",
+        "diet": "Veg"
+      },
+      {
+        "id": "grilled-cheese-bun-maska",
+        "name": "Grilled Cheese Bun Maska",
+        "price": "135",
+        "diet": "Veg"
+      },
+      {
+        "id": "cheese-grilled-sandwich",
+        "name": "Cheese Grilled Sandwich",
+        "price": "155",
+        "diet": "Veg"
+      },
+      {
+        "id": "cheese-grilled-bun-omelette",
+        "name": "Cheese Grilled Bun Omelette",
+        "price": "175",
+        "diet": "Egg"
+      },
+      {
+        "id": "chilly-cheese-grilled-sandwich",
+        "name": "Chilly Cheese Grilled Sandwich",
+        "price": "165",
+        "diet": "Veg"
+      },
+      {
+        "id": "chicken-cheese-grilled-sandwich",
+        "name": "Chicken Cheese Grilled Sandwich",
+        "price": "210",
+        "diet": "Non-veg"
+      },
+      {
+        "id": "chicken-mayo-grilled-sandwich",
+        "name": "Chicken Mayo Grilled Sandwich",
+        "price": "210",
+        "diet": "Non-veg"
+      },
+      {
+        "id": "veg-cheese-grilled-sandwich",
+        "name": "Veg Cheese Grilled Sandwich",
+        "price": "200",
+        "diet": "Veg"
+      },
+      {
+        "id": "corn-cheese-grilled-sandwich",
+        "name": "Corn Cheese Grilled Sandwich",
+        "price": "200",
+        "diet": "Veg"
+      }
+    ]
+  },
+  {
+    "id": "double-decker-sandwich",
+    "name": "Double Decker Sandwich",
+    "image": "/images/category-10.webp",
+    "alt": "A stacked double-decker sandwich",
+    "items": [
+      {
+        "id": "veg-double-decker",
+        "name": "Veg Double Decker",
+        "price": "155",
+        "diet": "Veg"
+      },
+      {
+        "id": "chicken-double-decker",
+        "name": "Chicken Double Decker",
+        "price": "165",
+        "diet": "Non-veg"
+      },
+      {
+        "id": "mutton-double-decker",
+        "name": "Mutton Double Decker",
+        "price": "175",
+        "diet": "Non-veg"
+      }
+    ]
+  },
+  {
+    "id": "daily-speciality",
+    "name": "Daily Speciality",
+    "image": "/images/category-11.webp",
+    "alt": "Berry pulao with saffron and dried berries",
+    "items": [
+      {
+        "id": "chicken-berry-pulao",
+        "name": "Chicken Berry Pulao",
+        "price": "450",
+        "diet": "Non-veg",
+        "bestseller": true,
+        "description": "mild gravy with boneless chicken, basmati rice, saffron and dried berries"
+      },
+      {
+        "id": "mutton-kheema-berry-pulao",
+        "name": "Mutton Kheema Berry Pulao",
+        "price": "495",
+        "diet": "Non-veg",
+        "description": "mild/spicy minced mutton gravy, basmati rice, saffron and dried berries"
+      },
+      {
+        "id": "paneer-berry-pulao",
+        "name": "Paneer Berry Pulao",
+        "price": "450",
+        "diet": "Veg",
+        "description": "mild gravy with fried paneer, basmati rice, saffron and dried berries"
+      }
+    ]
+  },
+  {
+    "id": "biryani",
+    "name": "Biryani",
+    "image": "/images/category-12.webp",
+    "alt": "Aromatic dum biryani",
+    "items": [
+      {
+        "id": "veg-dum-biryani",
+        "name": "Veg Dum Biryani",
+        "price": "300",
+        "diet": "Veg"
+      },
+      {
+        "id": "chicken-dum-biryani",
+        "name": "Chicken Dum Biryani",
+        "price": "385",
+        "diet": "Non-veg"
+      },
+      {
+        "id": "mutton-dum-biryani",
+        "name": "Mutton Dum Biryani",
+        "price": "475",
+        "diet": "Non-veg"
+      }
+    ]
+  },
+  {
+    "id": "curry",
+    "name": "Curry",
+    "image": "/images/category-13.webp",
+    "alt": "Egg curry with rice",
+    "items": [
+      {
+        "id": "egg-curry",
+        "name": "Egg Curry",
+        "price": "165",
+        "diet": "Egg"
+      },
+      {
+        "id": "egg-curry-with-rice",
+        "name": "Egg Curry with Rice",
+        "price": "250",
+        "diet": "Egg"
+      }
+    ]
+  },
+  {
+    "id": "desserts",
+    "name": "Desserts",
+    "image": "/images/category-14.webp",
+    "alt": "Desserts from the Irani cafe kitchen",
+    "items": [
+      {
+        "id": "irani-baked-cheese-cake",
+        "name": "Irani Baked Cheese Cake",
+        "price": "165",
+        "diet": "Veg"
+      },
+      {
+        "id": "tiramisu",
+        "name": "Tiramisu",
+        "price": "150",
+        "diet": "Veg"
+      },
+      {
+        "id": "chocolate-mocha",
+        "name": "Chocolate Mocha",
+        "price": "140",
+        "diet": "Veg"
+      },
+      {
+        "id": "irani-mousse-cake",
+        "name": "Irani Mousse Cake",
+        "price": "130",
+        "diet": "Veg"
+      },
+      {
+        "id": "banana-nutella",
+        "name": "Banana Nutella",
+        "price": "130",
+        "diet": "Veg"
+      },
+      {
+        "id": "red-velvet",
+        "name": "Red Velvet",
+        "price": "130",
+        "diet": "Veg"
+      },
+      {
+        "id": "cheese-cake-blueberry-hazelnut",
+        "name": "Cheese Cake (Blueberry / Hazelnut)",
+        "price": "130",
+        "diet": "Veg"
+      },
+      {
+        "id": "caramel-custard",
+        "name": "Caramel Custard",
+        "price": "150",
+        "diet": "Egg",
+        "bestseller": true
+      },
+      {
+        "id": "macaron",
+        "name": "Macaron",
+        "price": "80",
+        "diet": "Egg"
+      },
+      {
+        "id": "dark-chocolate-tart",
+        "name": "Dark Chocolate Tart",
+        "price": "70",
+        "diet": "Veg"
+      },
+      {
+        "id": "irani-baklava",
+        "name": "Irani Baklava",
+        "price": "140",
+        "diet": "Veg"
+      },
+      {
+        "id": "irani-baklava-box",
+        "name": "Irani Baklava Box",
+        "price": "375",
+        "diet": "Veg"
+      }
+    ]
+  },
+  {
+    "id": "cold-beverages",
+    "name": "Cold Beverages",
+    "image": "/images/category-15.webp",
+    "alt": "Chilled cafe drinks",
+    "items": [
+      {
+        "id": "ardeshir-ardy-s",
+        "name": "Ardeshir (Ardy's)",
+        "price": "45",
+        "diet": "Veg"
+      },
+      {
+        "id": "ardy-s-jeera-masala-soda-ginger",
+        "name": "Ardy's Jeera Masala Soda / Ginger",
+        "price": "50",
+        "diet": "Veg"
+      },
+      {
+        "id": "irani-shekanjabeen",
+        "name": "Irani Shekanjabeen",
+        "price": "85/100",
+        "diet": "Veg"
+      },
+      {
+        "id": "irani-fresh-lime",
+        "name": "Irani Fresh Lime",
+        "price": "85/100",
+        "diet": "Veg"
+      },
+      {
+        "id": "lemon-ice-tea",
+        "name": "Lemon Ice Tea",
+        "price": "100",
+        "diet": "Veg"
+      },
+      {
+        "id": "cold-coffee",
+        "name": "Cold Coffee",
+        "price": "120",
+        "diet": "Veg"
+      },
+      {
+        "id": "rose-sharbat-soda",
+        "name": "Rose Sharbat / Soda",
+        "price": "85/95",
+        "diet": "Veg"
+      },
+      {
+        "id": "packaged-water",
+        "name": "Packaged Water",
+        "price": "10/20",
+        "diet": "Veg"
+      }
+    ]
+  }
+]
