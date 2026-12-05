@@ -7,3 +7,5 @@ for(const f of await fs.readdir('public',{recursive:true})){const ext=path.extna
 await fs.writeFile('generated-assets.mjs','export default '+JSON.stringify(assets));
 await build({entryPoints:['worker.mjs'],format:'esm',bundle:true,platform:'browser',target:'es2022',outfile:'dist/server/index.js'});
 await fs.mkdir('dist/.openai',{recursive:true});await fs.copyFile('.openai/hosting.json','dist/.openai/hosting.json');
+
+await fs.cp('drizzle','dist/drizzle',{recursive:true});

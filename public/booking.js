@@ -29,6 +29,8 @@
   }
   function changeType() {
     const dine=fields.type.value==='Dine-in';
+    const options=$('pickup-options');
+    if (!dine && options) { $('pick-item').append(options.content); options.remove(); }
     $('dine-in-guests').hidden=!dine;
     fields.guests.disabled=!dine;
     $('takeaway-items').hidden=dine;
@@ -63,6 +65,9 @@
   $('add-item').onclick=addItem;
   fields.day.addEventListener('change',refreshTimes);
   form.querySelectorAll('[name="type"]').forEach(input=>input.addEventListener('change',changeType));
+  if (new URLSearchParams(window.location.search).get('type')?.toLowerCase() === 'takeaway') {
+    fields.type.value = 'Takeaway';
+  }
   refreshTimes();changeType();setInterval(()=>{if(!pending&&!$('booking-form-panel').hidden)refreshTimes();},60000);
 
   function success(b) {
