@@ -1,0 +1,22 @@
+{
+  "id": "/",
+  "name": "GADA Cafe, Solapur",
+  "short_name": "GADA Cafe",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "theme_color": "#671d27",
+  "background_color": "#fcf7ea",
+  "icons": [
+    {
+      "src": "/brand/gada-monogram.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "/brand/gada-monogram.png",
+      "sizes": "1024x1024",
+      "type": "image/png"
+    }
+  ]
+}

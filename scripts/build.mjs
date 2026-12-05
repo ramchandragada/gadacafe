@@ -1,7 +1,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import {build} from 'esbuild';
-const mimes={webp:'image/webp',png:'image/png',svg:'image/svg+xml',jpg:'image/jpeg',js:'text/javascript; charset=utf-8',css:'text/css; charset=utf-8',woff2:'font/woff2',zip:'application/zip'};
+const mimes={ico:'image/x-icon',webmanifest:'application/manifest+json',webp:'image/webp',png:'image/png',svg:'image/svg+xml',jpg:'image/jpeg',js:'text/javascript; charset=utf-8',css:'text/css; charset=utf-8',woff2:'font/woff2',zip:'application/zip'};
 const assets={};
 for(const f of await fs.readdir('public',{recursive:true})){const ext=path.extname(f).slice(1);if(mimes[ext])assets['/'+f]=[mimes[ext],(await fs.readFile(path.join('public',f))).toString('base64')];}
 await fs.writeFile('generated-assets.mjs','export default '+JSON.stringify(assets));
