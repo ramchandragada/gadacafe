@@ -1,4 +1,6 @@
+import { bindDeliveryMap } from './delivery-map';
 type Channel = 'delivery' | 'takeaway';
+import { orderMenuMarkup,storeNotice } from '../customer';
 import type { Catalog, CatalogItem as Item, Settings } from '../catalog';
 interface Line {itemId:string; variantId?:string; modifierIds:string[]; quantity:number; note:string}
 interface PricedLine {name:string;variant?:string;modifiers?:string[];quantity:number;unitPrice:number;lineTotal:number;note?:string}
@@ -47,16 +49,9 @@ async function loadCatalog(){
  items=new Map(next.categories.filter(c=>c.visible!==false).flatMap(c=>c.items.filter(i=>i.active!==false).map(i=>[i.id,i] as const)));
 }
 function nowIST(){return new Date(Date.now()+330*60000).toISOString()}
-function inHours(iso=nowIST()){
- const hours=settings.deliveryHours;
- if(!hours?.length)return true;
- const day=new Date(iso).getUTCDay(), time=iso.substring(11,16);
- const today=hours[day],prev=hours[(day+6)%7];
- return !!((today?.enabled && (today.close==='24:00'||today.open<today.close ? time>=today.open && time<today.close : time>=today.open)) || (prev?.enabled&&prev.open>prev.close&&time<prev.close));
-}
 function paused(){return !catalog.settings.onlineOrderingEnabled||catalog.settings.acceptingOrders===false}
 function banner(delivery=true){
- const out=paused()?'Online orders are paused. You can still browse the menu or call the cafe.':delivery&&!inHours()?'Delivery is closed at this hour. Takeaway may still be available.':'';
+ const out=storeNotice(catalog,delivery);
  $('#co-status').textContent=out;
  $('#co-status').hidden=!out;
 }
@@ -85,9 +80,8 @@ function renderSummary(){
 }
 function categoryMenu(){
  const filter=$<HTMLInputElement>('#co-search').value.trim().toLowerCase();
- const groups=catalog.categories.filter(c=>c.visible!==false).map(c=>({...c,items:c.items.filter(i=>i.active!==false&&(!filter||[c.name,i.name,i.description,...i.tags].join(' ').toLowerCase().includes(filter)))})).filter(c=>c.items.length);
- $('#co-cats').innerHTML=groups.map(c=>`<a href="#co-cat-${encodeURIComponent(c.id)}">${esc(c.name)}</a>`).join('');
- $('#co-items').innerHTML=groups.map(c=>`<section id="co-cat-${esc(c.id)}"><h2>${esc(c.name)}</h2>${c.items.map(i=>`<article class="co-dish"><div><small class="co-diet ${i.diet==='Egg'?'egg':i.diet==='Non-veg'?'meat':'veg'}">${esc(i.diet)}</small><h3>${esc(i.name)}</h3>${i.description?`<p>${esc(i.description)}</p>`:''}<strong>${money(i.variants.length?Math.min(...i.variants.map(v=>v.price)):i.basePrice)}${i.variants.length>1?' onwards':''}</strong></div><button type="button" class="co-secondary" data-add="${esc(i.id)}" ${!i.availableNow?'disabled':''} aria-label="Add ${esc(i.name)}">${i.availableNow?'Add':'Not available right now'}</button></article>`).join('')}</section>`).join('')||'<p>No dishes match your search.</p>';
+ const {tabs,list}=orderMenuMarkup(catalog,filter);
+ $('#co-cats').innerHTML=tabs;$('#co-items').innerHTML=list;
 }
 const dialog=()=> $<HTMLDialogElement>('#co-sheet');
 function showSheet(content:string){$('#co-sheet-body').innerHTML=content;if(!dialog().open)dialog().showModal()}
@@ -116,10 +110,11 @@ function showCart(){
  showSheet(`<h2 id="co-sheet-title">Your cart</h2>${cartContent||'<p>Your cart is empty.</p>'}${cart.length?`<div class="co-line"><b>Item total</b><b>${money(totals().subtotal)}</b></div>${paused()?'<p>Online orders are paused.</p>':'<a class="co-primary" href="/checkout">Continue to checkout</a>'}`:''}`);
 }
 async function initMenu(){
- await loadCatalog();banner();categoryMenu();renderSummary();
- $('#co-search').addEventListener('input',categoryMenu);
- $('#co').addEventListener('click',e=>{
+ const ready=loadCatalog();
+ $('#co-search').addEventListener('input',()=>{if(catalog)categoryMenu()});
+ $('#co').addEventListener('click',async e=>{
   const target=(e.target as Element).closest<HTMLElement>('button');if(!target)return;
+  try{await ready}catch{return}
   if(target.matches('.co-close'))dialog().close();
   else if(target.hasAttribute('data-add')){const i=items.get(target.dataset.add!);if(i)configureItem(i)}
   else if(target.matches('#co-stick,[data-cart]'))showCart();
@@ -127,6 +122,9 @@ async function initMenu(){
   else if(target.hasAttribute('data-step')){const i=Number(target.dataset.row);cart[i].quantity=Math.min(99,cart[i].quantity+Number(target.dataset.step));if(cart[i].quantity<1)cart.splice(i,1);persist();showCart()}
  });
  $('#co').addEventListener('input',e=>{const el=e.target as HTMLInputElement;if(el.matches('[data-note]')){cart[Number(el.dataset.note)].note=el.value;persist()}});
+ await ready;banner();
+ if(Number($('#co-items').dataset.revision)!==catalog.revision||$<HTMLInputElement>('#co-search').value)categoryMenu();
+ renderSummary();
  let previous=JSON.stringify(catalog),refreshing=false;
  setInterval(async()=>{if(refreshing||document.hidden)return;refreshing=true;try{await loadCatalog();const key=JSON.stringify(catalog);if(key!==previous){previous=key;banner();categoryMenu();renderSummary()}}catch{/* Keep last menu; checkout rechecks availability. */}finally{refreshing=false}},4500);
 }
@@ -202,6 +200,7 @@ async function initCheckout(){
   const name=(e.target as HTMLInputElement).name;
   if(!placing&&['channel','lat','lng','schedule'].includes(name)){refreshOptions();quoteLater()}
  });
+ bindDeliveryMap(form, settings.shopLatitude, settings.shopLongitude);
  const locate=$<HTMLButtonElement>('#co-locate');
  locate.onclick=()=>{
   const status=$('#co-geo-status');
@@ -228,7 +227,7 @@ async function initCheckout(){
   }finally{placing=false;submit.textContent='Place order';submit.disabled=!currentQuote||paused()}
  };
 }
-const statusNames:Record<string,string>={placed:'Placed',accepted:'Accepted',preparing:'Preparing',ready:'Ready',out_for_delivery:'Out for delivery',delivered:'Delivered',picked_up:'Picked up',closed:'Closed',rejected:'Rejected',cancelled:'Cancelled',pending_verification:'Pending verification',paid:'Paid',unpaid:'Unpaid',refunded:'Refunded'};
+const statusNames:Record<string,string>={placed:'Placed',accepted:'Accepted',preparing:'Preparing',ready:'Ready',out_for_delivery:'Out for delivery',delivered:'Delivered',picked_up:'Picked up',closed:'Closed',rejected:'Rejected',cancelled:'Cancelled','pending verification':'Awaiting bank reconciliation',pending_verification:'Awaiting bank reconciliation',paid:'Paid',unpaid:'Unpaid',refunded:'Refunded'};
 function contacts(o:Ticket){
  const phone=(settings.phone||'+919860114104').replace(/[^\d+]/g,'');
  return `<div class="co-actions"><a class="co-secondary" href="https://wa.me/${phone.replace(/^\+/,'')}?text=${encodeURIComponent('Hello GADA Cafe, my order number is '+o.number+'.')}">Message us on WhatsApp</a><a class="co-secondary" href="tel:${esc(phone)}">Call cafe</a></div>`;
@@ -256,7 +255,7 @@ async function initTrack(token:string){
     target.innerHTML='<div id="co-ticket"></div><div id="co-action-box"></div><p id="co-track-msg" role="status"></p>';
    }
    const confirmed=location.hash==='#confirmation';
-   $('#co-ticket').innerHTML=`<section class="co-panel"><p>${confirmed?'Order received':'Order number'}</p><h2>${esc(o.number)}</h2><h3>${esc(statusNames[o.status]||o.status)}</h3>${o.cancellationReason?`<p>${esc(o.cancellationReason)}</p>`:''}${!completed(o.status)&&!['cancelled','rejected'].includes(o.status)?`<p>${o.scheduledAt?'Scheduled for '+esc(fmt(o.scheduledAt)):'Estimated time: '+esc(o.etaMinutes)+' minutes'}</p>`:''}${timeline(o)}${o.status==='out_for_delivery'&&o.riderName?`<p>Rider: ${esc(o.riderName.split(' ')[0])} ${o.riderPhone?`<a href="tel:${esc(o.riderPhone.replace(/[^\d+]/g,''))}">Call rider</a>`:''}</p>`:''}</section><section class="co-panel"><h2>Order summary</h2>${pricedLines(o.items)}${billLines(o)}<p>${o.paymentMode==='upi'?'UPI':'Cash'} · ${esc(statusNames[o.paymentStatus]||o.paymentStatus)}${o.paymentMode==='upi'&&o.paymentStatus!=='paid'?' · Amount to pay '+money(o.total):''}</p><div class="co-actions"><a class="co-secondary" href="/order/${encodeURIComponent(token)}/receipt">View receipt</a>${confirmed?`<a class="co-secondary" href="/track/${encodeURIComponent(token)}">Tracking link</a>`:''}</div>${contacts(o)}</section>`;
+   $('#co-ticket').innerHTML=`<section class="co-panel"><p>${confirmed?'Order received':'Order number'}</p><h2>${esc(o.number)}</h2><h3>${esc(statusNames[o.status]||o.status)}</h3>${o.cancellationReason?`<p>${esc(o.cancellationReason)}</p>`:''}${!completed(o.status)&&!['cancelled','rejected'].includes(o.status)?`<p>${o.scheduledAt?'Scheduled for '+esc(fmt(o.scheduledAt)):'Estimated time: '+esc(o.etaMinutes)+' minutes'}</p>`:''}${timeline(o)}${o.status==='out_for_delivery'&&o.riderName?`<p>Rider: ${esc(o.riderName.split(' ')[0])} ${o.riderPhone?`<a href="tel:${esc(o.riderPhone.replace(/[^\d+]/g,''))}">Call rider</a>`:''}</p>`:''}</section><section class="co-panel"><h2>Order summary</h2>${pricedLines(o.items)}${billLines(o)}<p>${o.paymentMode==='upi'?'UPI':'Cash'} · ${esc(statusNames[o.paymentStatus]||o.paymentStatus)}${o.paymentMode==='upi'&&o.paymentStatus==='unpaid'?' · Amount to pay '+money(o.total):''}</p><div class="co-actions"><a class="co-secondary" href="/order/${encodeURIComponent(token)}/receipt">View receipt</a>${confirmed?`<a class="co-secondary" href="/track/${encodeURIComponent(token)}">Tracking link</a>`:''}</div>${contacts(o)}</section>`;
    const action=$('#co-action-box');
    if(o.status==='placed'&&!action.querySelector('#co-cancel')){
     action.innerHTML='<form id="co-cancel" class="co-panel"><h2>Cancel this order</h2><label>Reason<input name="reason" required maxlength="150"></label><button class="co-secondary">Cancel order</button></form>';
@@ -280,7 +279,7 @@ async function initTrack(token:string){
 }
 async function initReceipt(token:string){
  const [result,{settings:s}]=await Promise.all([fetchJson<{order:Ticket}>(api+'/track/'+encodeURIComponent(token)),fetchJson<{settings:Settings}>(api+'/settings')]);
- const o=result.order,unpaid=!['paid','refunded'].includes(o.paymentStatus)&&!['cancelled','rejected'].includes(o.status);
+ const o=result.order,unpaid=o.paymentStatus==='unpaid'&&!['cancelled','rejected'].includes(o.status);
  const upi=unpaid&&o.upiUrl?.startsWith('upi://pay?')?o.upiUrl:null;
  $('#co-receipt').innerHTML=`<article class="co-panel co-paper"><img src="/brand/gada-logo.svg" alt="GADA Cafe" width="125" height="74"><h2>${esc(s.cafeName||'GADA Cafe')}</h2><p>${esc(s.address||'Shop No. 4, Shree Laxmi Chambers, Jodbasavna Chowk, Akkalkot Road, Solapur, Maharashtra 413005')}<br>${esc(s.phone||'+91 98601 14104')}${s.fssaiNumber?'<br>FSSAI '+esc(s.fssaiNumber):''}${o.taxMode==='A'?'<br>GSTIN '+esc(s.gstin)+' · SAC 996331':''}</p><h3>${o.invoiceNumber?'Invoice '+esc(o.invoiceNumber):'Order summary'}</h3><p>${esc(o.number)} · ${esc(o.channel)}<br>${esc(fmt(o.createdAt))}</p>${pricedLines(o.items,true)}${billLines(o)}<p>Payment: ${esc(o.paymentMode.toUpperCase())} · ${esc(statusNames[o.paymentStatus]||o.paymentStatus)}</p>${upi?`<div id="co-upi"></div><p>Amount payable: ${money(o.total)}</p><a class="co-screen" href="${esc(upi)}">Pay with UPI app</a>`:''}<p>Thank you for ordering from GADA Cafe.</p><a href="/track/${encodeURIComponent(token)}">Track order &amp; leave feedback</a></article><div class="co-actions co-screen"><button id="co-print" type="button" class="co-secondary">Print bill</button><label>Paper size<select id="co-paper"><option value="80mm">80 mm</option><option value="58mm">58 mm</option><option value="A4">A4 / PDF</option></select></label></div>`;
  const select=$<HTMLSelectElement>('#co-paper');select.value=Number(s.billPaperWidth)===58?'58mm':'80mm';

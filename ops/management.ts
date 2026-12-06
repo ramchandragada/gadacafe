@@ -10,9 +10,24 @@ function csvCell(value:unknown){
 }
 export async function managementApi(req:Request,env:Env,user:User|null):Promise<Response|null>{
  const u=new URL(req.url),p=u.pathname.slice('/ops/api'.length),db=env.DB;
- if(!/^\/(report|reservations|health|audit)(\/|$)/.test(p))return null;
+ if(!/^\/(report|reservations|health|audit|practice-cleanup)(\/|$)/.test(p))return null;
  if(!user)return json({error:'Staff sign-in required.'},401);
  if(!['owner','manager'].includes(user.role))return json({error:'Manager access required.'},403);
+ // Permit an operator to remove exactly one explicitly marked rehearsal on the isolated pilot.
+ if(p==='/practice-cleanup'&&req.method==='POST'){
+  if(env.OPERATIONS_PILOT!=='1'||env.PILOT_SIMULATION!=='1')return json({error:'Pilot only.'},403);
+  const {key}=await req.json() as {key:string};
+  if(typeof key!=='string'||!/^rehearsal-[0-9a-f-]{36}$/.test(key))return json({error:'Invalid rehearsal identifier.'},400);
+  const row=await db.prepare('SELECT id,phone,number FROM orders WHERE request_key=? AND notes=?').bind(key,key).first<{id:string;phone:string;number:string}>();
+  if(!row)return json({removed:false});
+  const statements=[
+   db.prepare("UPDATE dining_tables SET status='free',order_id=NULL WHERE order_id=?").bind(row.id),
+   db.prepare('DELETE FROM orders WHERE id=? AND request_key=? AND notes=?').bind(row.id,key,key),
+   db.prepare("INSERT INTO audit_log(actor_id,actor_name,role,action,entity_type,entity_id,before_json,after_json) SELECT ?,?,?,'practice.removed','order',?,?,NULL WHERE changes()=1").bind(user.id,user.name,user.role,row.id,JSON.stringify({number:row.number})),
+  ];
+  if(row.phone)statements.push(db.prepare("DELETE FROM customers WHERE phone=? AND name='Operations rehearsal' AND blocked=0 AND NOT EXISTS(SELECT 1 FROM orders WHERE phone=?)").bind(row.phone,row.phone));
+  await db.batch(statements);return json({removed:true});
+ }
  if(p==='/reservations'&&req.method==='GET'){
   const day=u.searchParams.get('date')||today();if(!validDate(day))return json({error:'Invalid date.'},400);
   const {results}=await db.prepare("SELECT id,printf('GC-%04d',id) number,name,phone,type,day,slot,guests,note,value,status,items FROM gada_bookings WHERE day=? ORDER BY id DESC").bind(day).all();
@@ -41,7 +56,7 @@ export async function managementApi(req:Request,env:Env,user:User|null):Promise<
   const from=u.searchParams.get('from')||nowBusiness,to=u.searchParams.get('to')||from;
   if(!validDate(from)||!validDate(to)||from>to||Date.parse(to)-Date.parse(from)>366*86400000)return json({error:'Select up to one year of valid business dates.'},400);
   const start=range(from,cutoff,0),end=range(to,cutoff,1);
-  const where="o.created_at>=? AND o.created_at<? AND o.status NOT IN ('rejected','cancelled')";
+  const where="o.created_at>=? AND o.created_at<? AND o.status NOT IN ('rejected','cancelled','merged')";
   const query=(sql:string)=>db.prepare(sql).bind(start,end);
   const [orders,payments,channels,items,late,voids,ratings]=await db.batch([
    query('SELECT COUNT(*) orders, COALESCE(SUM(total),0)/100.0 grandTotal, COALESCE(SUM(taxable),0)/100.0 taxable,COALESCE(SUM(cgst),0)/100.0 cgst,COALESCE(SUM(sgst),0)/100.0 sgst,COALESCE(SUM(discount),0)/100.0 discount FROM orders o WHERE '+where),

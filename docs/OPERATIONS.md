@@ -2,7 +2,7 @@
 
 ## Start and test locally
 
-Use Node.js 24 LTS. From the checkout run `npm ci`, `npm run check`, `npm run build`, then `node --test tests/*.test.mjs`. Start the local Worker adapter with `npm run dev`. The default URL is http://127.0.0.1:4173. To create a separate local trial, set GADA_LOCAL_DB to a new SQLite file before starting. The adapter applies numbered migrations transactionally and checks their hashes on later starts. Clear a disposable test by destroying its private temporary directory after disconnecting the server.
+Use Node.js 24 LTS. From the checkout run `npm ci`, `npm run check`, `npm run build`, then `node --test tests/*.test.mjs`. Start the local Worker adapter with `npm run dev`. The default URL is http://127.0.0.1:4173. To create a separate local trial, set GADA_LOCAL_DB to a new SQLite file before starting. The adapter applies numbered migrations transactionally and checks their hashes on later starts. To rehearse checkout on a new local trial database, set both OPERATIONS_PILOT=1 and PILOT_SIMULATION=1 before its first catalog request. Leave these flags unset in production. Clear a disposable test by destroying its private temporary directory after disconnecting the server.
 
 ## Access and data
 

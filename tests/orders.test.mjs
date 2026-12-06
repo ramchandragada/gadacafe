@@ -53,6 +53,10 @@ test('transactional delivery, role protection, table add-ons, split settlement, 
   assert.equal((await act(order.id,{action:'verify',idempotencyKey:crypto.randomUUID()})).order.paymentStatus,'paid');
   await act(order.id,settle,roles.rider);
   assert.equal((await request('shift',null,roles.rider)).upi,246);
+  await request('shift',{actual:0,note:'UPI-only shift'},roles.rider);
+  const h=(await request('shift',null,roles.rider)).handovers[0];assert.equal(h.expected,0);
+  await request('shift',{action:'confirm',id:h.id},roles.manager);
+  assert.equal((await request('shift',null,roles.rider)).upi,0);
   const {order:table}=await request('orders',{channel:'dine-in',tableId:'3',guests:2,items:[],idempotencyKey:crypto.randomUUID()},roles.waiter,201);
   const batch={action:'add',items:[{itemId:'akuri-parsi-bhurji',quantity:1},{itemId:'chicken-berry-pulao',quantity:1},{itemId:'tea',quantity:2}],idempotencyKey:crypto.randomUUID()};
   await act(table.id,batch,roles.waiter);await act(table.id,batch,roles.waiter);
@@ -67,5 +71,15 @@ test('transactional delivery, role protection, table add-ons, split settlement, 
   assert.equal((await request('tables',null,roles.waiter)).tables.find(t=>t.id==='3').status,'cleaning');
   await request('tables/3/free',{},roles.waiter);
   assert.equal(sqlite.prepare('SELECT count(*) n FROM invoices').get().n,2);
+  const open=async(tableId,itemId)=>(await request('orders',{channel:'dine-in',tableId,guests:1,items:[{itemId,quantity:1}],idempotencyKey:crypto.randomUUID()},roles.waiter,201)).order;
+  const left=await open('1','tea'),right=await open('2','bun-maska');
+  const merged=(await act(left.id,{action:'merge',sourceOrderId:right.id,idempotencyKey:crypto.randomUUID()})).order;
+  assert.equal(merged.guests,2);assert.equal(merged.subtotal,97);assert.equal(merged.items.length,2);
+  const shares=await act(left.id,{action:'split',count:3});
+  assert.equal(shares.shares.reduce((x,y)=>x+Math.round(y*100),0),Math.round(merged.total*100));
+  const splitByItem=await act(left.id,{action:'split',groups:merged.items.map(i=>[i.id])});
+  assert.equal(splitByItem.shares.length,2);assert.equal(splitByItem.total,merged.total);
+  await act(left.id,{action:'transfer',tableId:'3'});
+  assert.equal((await request('tables',null,roles.waiter)).tables.find(t=>t.id==='3').orderId,left.id);
  }finally{sqlite.close();}
 });

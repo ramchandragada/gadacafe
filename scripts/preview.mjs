@@ -11,7 +11,7 @@ const host=option('--host','127.0.0.1');
 const {DB}=openLocalDatabase(process.env.GADA_LOCAL_DB || resolve('.sites-runtime/restaurant-operations.sqlite'));
 const env={DB};
 for (const [key,value] of Object.entries(process.env)) {
-  if (key.startsWith('OPS_') || ['PILOT_BOOTSTRAP_SECRET','OPERATIONS_PILOT','PRIVATE_SCHEDULE_HOST'].includes(key)) env[key]=value;
+  if (key.startsWith('OPS_') || ['PILOT_BOOTSTRAP_SECRET','PILOT_SIMULATION','OPERATIONS_PILOT','PRIVATE_SCHEDULE_HOST'].includes(key)) env[key]=value;
 }
 const service=http.createServer(async(req,res)=>{
   try {

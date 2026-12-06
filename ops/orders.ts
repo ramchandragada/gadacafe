@@ -12,13 +12,13 @@ type Row = {
   waiter_id:string|null;waiter_name:string|null;rider_id:string|null;rider_name:string|null;rider_phone:string|null;
   subtotal:number;discount:number;packaging:number;delivery_fee:number;taxable:number;cgst:number;sgst:number;round_off:number;total:number;
   payment_mode:string;payment_status:string;tax_mode:string;pricing_rules:string;notes:string;scheduled_at:string|null;
-  eta_minutes:number;created_at:string;updated_at:string;version:number;request_hash:string;invoice_number:string|null;item_count:number;
+  eta_minutes:number;created_at:string;updated_at:string;version:number;request_hash:string;cancel_reason:string|null;invoice_number:string|null;item_count:number;
 };
 type ItemRow={id:string;order_id:string;item_id:string;name:string;variant_id:string|null;variant:string;modifiers:string;category_id:string;station:string;quantity:number;unit_price:number;line_total:number;note:string;seat:string;kot_id:string|null;status:string;void_reason:string};
 type PaymentRow={id:string;mode:string;amount:number;utr:string;collected_by:string;verified_by:string|null;created_at:string;verified_at:string|null};
 type Actor={id:string|null;name:string;role:string;device:string};
 type Rules={taxMode:string;packagingCharge:number;packagingMode:string;upiVpa:string;upiPayeeName:string};
-const terminal=['closed','cancelled','rejected'];
+const terminal=['closed','cancelled','rejected','merged'];
 const manager=(user:RoleUser)=>!!user && ['owner','manager'].includes(user.role);
 const object=(x:unknown):Body=>x && typeof x==='object'&&!Array.isArray(x)?x as Body:{};
 const str=(x:unknown,max=200)=>typeof x==='string'?x.trim().slice(0,max):'';
@@ -122,7 +122,7 @@ function orderData(r:Row,publicView=false){
  const rules=JSON.parse(r.pricing_rules) as Rules;
  const amt=rupees(r.total).toFixed(2),payee=encodeURIComponent(rules.upiPayeeName||'GADA Cafe');
  const upiUrl=rules.upiVpa?'upi://pay?pa='+encodeURIComponent(rules.upiVpa)+'&pn='+payee+'&am='+amt+'&cu=INR&tn='+encodeURIComponent('Order '+r.number):'';
- return {id:r.id,number:r.number,token:r.token,status:r.status,channel:r.channel,...(!publicView?{name:r.name,phone:r.phone,address:JSON.parse(r.address),notes:r.notes,waiterId:r.waiter_id,riderId:r.rider_id}:{}),tableId:r.table_id,tableNumber:r.table_number,guests:r.guests,waiterName:r.waiter_name,riderName:r.status==='out_for_delivery'||!publicView?r.rider_name?.split(' ')[0]||'':'',riderPhone:r.status==='out_for_delivery'||!publicView?r.rider_phone||'':'',subtotal:rupees(r.subtotal),discount:rupees(r.discount),packaging:rupees(r.packaging),deliveryFee:rupees(r.delivery_fee),taxable:rupees(r.taxable),cgst:rupees(r.cgst),sgst:rupees(r.sgst),roundOff:rupees(r.round_off),total:rupees(r.total),taxMode:r.tax_mode,paymentMode:r.payment_mode,paymentStatus:r.payment_status,createdAt:r.created_at,updatedAt:r.updated_at,scheduledAt:r.scheduled_at,etaMinutes:r.eta_minutes,distanceKm:r.distance_km,invoiceNumber:r.invoice_number,upiUrl,itemCount:r.item_count||0};
+ return {id:r.id,number:r.number,token:r.token,status:r.status,channel:r.channel,cancellationReason:r.cancel_reason||'',...(!publicView?{name:r.name,phone:r.phone,address:JSON.parse(r.address),notes:r.notes,waiterId:r.waiter_id,riderId:r.rider_id}:{}),tableId:r.table_id,tableNumber:r.table_number,guests:r.guests,waiterName:r.waiter_name,riderName:r.status==='out_for_delivery'||!publicView?r.rider_name?.split(' ')[0]||'':'',riderPhone:r.status==='out_for_delivery'||!publicView?r.rider_phone||'':'',subtotal:rupees(r.subtotal),discount:rupees(r.discount),packaging:rupees(r.packaging),deliveryFee:rupees(r.delivery_fee),taxable:rupees(r.taxable),cgst:rupees(r.cgst),sgst:rupees(r.sgst),roundOff:rupees(r.round_off),total:rupees(r.total),taxMode:r.tax_mode,paymentMode:r.payment_mode,paymentStatus:r.payment_status,createdAt:r.created_at,updatedAt:r.updated_at,scheduledAt:r.scheduled_at,etaMinutes:r.eta_minutes,distanceKm:r.distance_km,invoiceNumber:r.invoice_number,upiUrl,itemCount:r.item_count||0};
 }
 function itemData(i:ItemRow){return {id:i.id,itemId:i.item_id,name:i.name,variantId:i.variant_id,variant:i.variant,modifiers:(JSON.parse(i.modifiers) as {label:string}[]).map(m=>m.label),quantity:i.quantity,unitPrice:rupees(i.unit_price),lineTotal:rupees(i.line_total),note:i.note,seat:i.seat,kotId:i.kot_id,status:i.status,station:i.station,categoryId:i.category_id,voidReason:i.void_reason};}
 async function detail(env:Env,r:Row,publicView=false){
@@ -165,7 +165,7 @@ async function place(env:Env,body:Body,user:RoleUser,a:Actor){
  if(!user&&mode==='cash'&&(!customer || !(await first(env,"SELECT 1 FROM orders WHERE phone=? AND status='closed' LIMIT 1",phone)))&&t.total>money(q.settings.firstTimeCodCap))fail(422,'For a first cash order of this value, please call the cafe.');
  const id=uuid(),token=uuid().replaceAll('-','')+uuid().replaceAll('-',''),status=isTable?(q.lines.length?'kot_sent':'open'):'placed',created=now();
  const inserts:Statement[]=[catalogGuard(env,q.revision)];
- if(phone&&!user)inserts.push(guard(env,"NOT EXISTS(SELECT 1 FROM customers WHERE phone=? AND blocked=1) AND (EXISTS(SELECT 1 FROM orders WHERE phone=? AND status='closed') OR (SELECT COUNT(*) FROM orders WHERE phone=? AND status NOT IN('closed','cancelled','rejected'))<2)",phone,phone,phone));
+ if(phone&&!user)inserts.push(guard(env,"NOT EXISTS(SELECT 1 FROM customers WHERE phone=? AND blocked=1) AND (EXISTS(SELECT 1 FROM orders WHERE phone=? AND status='closed') OR (SELECT COUNT(*) FROM orders WHERE phone=? AND status NOT IN('closed','cancelled','rejected','merged'))<2)",phone,phone,phone));
  if(isTable)inserts.push(guard(env,"EXISTS(SELECT 1 FROM dining_tables WHERE id=? AND status='free' AND order_id IS NULL)",tableId));
  inserts.push(stmt(env,`INSERT INTO orders(id,token,request_key,request_hash,channel,status,name,phone,address,distance_km,table_id,guests,waiter_id,subtotal,discount,packaging,delivery_fee,taxable,cgst,sgst,round_off,total,tax_mode,pricing_rules,payment_mode,notes,scheduled_at,eta_minutes,created_at,updated_at) VALUES(${Array(30).fill('?').join(',')})`,id,token,key,fingerprint,channel,status,name||'Table '+tableId,phone,JSON.stringify(address),q.quote.distanceKm,tableId,guests,isTable?a.id:null,t.subtotal,t.discount,t.packaging,t.deliveryFee,t.taxable,t.cgst,t.sgst,t.roundOff,t.total,rules.taxMode,JSON.stringify(rules),mode,str(body.notes,600),str(body.scheduledAt)||null,q.quote.etaMinutes,created,created));
  if(phone)inserts.push(stmt(env,`INSERT INTO customers(phone,name,addresses,order_count,last_order,offers_consent) VALUES(?,?,?,1,?,?) ON CONFLICT(phone) DO UPDATE SET name=excluded.name,order_count=customers.order_count+1,last_order=excluded.last_order,offers_consent=MAX(customers.offers_consent,excluded.offers_consent),addresses=CASE WHEN excluded.addresses='[]' THEN customers.addresses WHEN NOT EXISTS(SELECT 1 FROM json_each(customers.addresses) WHERE json(value)=json(json_extract(excluded.addresses,'$[0]'))) THEN json_insert(customers.addresses,'$[#]',json_extract(excluded.addresses,'$[0]')) ELSE customers.addresses END`,phone,name,JSON.stringify(channel==='delivery'?[address]:[]),created,body.offersConsent===true?1:0));
@@ -199,7 +199,7 @@ async function mutate(env:Env,r:Row,body:Body,user:RoleUser,a:Actor,byToken=fals
  const statements:Statement[]=[guardVersion(env,r)],reason=str(body.reason,300), old=r.status;
  let after:Body={action},newStatus=r.status;
  const items=await all<ItemRow>(env,'SELECT * FROM order_items WHERE order_id=?',r.id),active=items.filter(i=>i.status!=='voided');
- const mutable=!terminal.includes(old)&&r.payment_status!=='paid';
+ const mutable=!terminal.includes(old)&&r.payment_status==='unpaid';
  if(byToken){
   if(action==='feedback'){
    if(!['delivered','picked_up','closed'].includes(old))fail(409,'Feedback opens after fulfilment.');
@@ -254,6 +254,37 @@ async function mutate(env:Env,r:Row,body:Body,user:RoleUser,a:Actor,byToken=fals
  }else if(action==='transfer'){
   requireRole(user,'owner','manager');if(r.channel!=='dine-in'||!mutable)fail(409,'Only an open table can transfer.');
   const to=str(String(body.tableId??''));statements.push(guard(env,"EXISTS(SELECT 1 FROM dining_tables WHERE id=? AND status='free' AND seats>=?)",to,r.guests),stmt(env,"UPDATE dining_tables SET status='free',order_id=NULL WHERE order_id=?",r.id),stmt(env,'UPDATE orders SET table_id=? WHERE id=?',to,r.id),stmt(env,'UPDATE dining_tables SET order_id=?,status=? WHERE id=?',r.id,old==='bill_requested'?'bill_requested':'occupied',to));after={tableId:to};
+ }else if(action==='split'){
+  requireRole(user,'owner','manager','waiter');
+  if(r.channel!=='dine-in'||!mutable||!active.length)fail(409,'Choose an open dine-in bill.');
+  let weights:number[];
+  if(body.groups!==undefined){
+   if(!Array.isArray(body.groups)||body.groups.length<2||body.groups.length>30||body.groups.some(g=>!Array.isArray(g)||!g.length))fail(400,'Choose items for each guest.');
+   const used=new Set<string>();
+   weights=body.groups.map(group=>(group as unknown[]).reduce<number>((sum,id)=>{
+    const item=active.find(i=>i.id===id);if(!item||used.has(item.id))fail(400,'Assign each item once.');used.add(item.id);return sum+item.line_total;
+   },0));
+   if(used.size!==active.length)fail(400,'Assign every item to a guest.');
+  }else{
+   const count=Number(body.count);condition(Number.isInteger(count)&&count>=2&&count<=30,'Choose between 2 and 30 shares.');weights=Array(count).fill(1) as number[];
+  }
+  const weight=weights.reduce((x,y)=>x+y,0);if(!weight)fail(400,'Add a priced item first.');
+  let carried=0,allocated=0;
+  const shares=weights.map(w=>{carried+=w;const cumulative=Math.round(r.total*carried/weight),share=cumulative-allocated;allocated=cumulative;return rupees(share);});
+  return response({shares,total:rupees(r.total)});
+ }else if(action==='merge'){
+  requireRole(user,'owner','manager');if(!key)fail(400,'An action key is required.');
+  if(r.channel!=='dine-in'||!['open','kot_sent'].includes(old)||r.invoice_number||r.payment_status!=='unpaid')fail(409,'Only open, unbilled tables can merge.');
+  const src=await findOrder(env,str(body.sourceOrderId));
+  if(src.id===r.id||src.channel!=='dine-in'||!['open','kot_sent'].includes(src.status)||src.invoice_number||src.payment_status!=='unpaid'||src.tax_mode!==r.tax_mode)fail(409,'Choose another open table with the same tax mode.');
+  const srcQty=await first<{q:number}>(env,"SELECT COALESCE(SUM(quantity),0) q FROM order_items WHERE order_id=? AND status!='voided'",src.id);
+  const qty=active.reduce((sum,i)=>sum+i.quantity,0)+(srcQty?.q||0);
+  statements.push(guardVersion(env,src),stmt(env,'UPDATE kots SET order_id=? WHERE order_id=?',r.id,src.id),stmt(env,'UPDATE order_items SET order_id=? WHERE order_id=?',r.id,src.id),
+   modifyTotals(env,r,r.subtotal+src.subtotal,qty,r.discount+src.discount),modifyTotals(env,src,0,0,0),
+   stmt(env,'UPDATE orders SET guests=guests+? WHERE id=?',src.guests,r.id),setStatus(env,src,'merged'),touch(env,src),
+   stmt(env,"UPDATE dining_tables SET status='cleaning',order_id=NULL WHERE order_id=?",src.id),timeline(env,src.id,'merged',a.name,'Combined with '+r.number),
+   audit(env,a,'order.merge.source','order',src.id,{status:src.status,subtotal:rupees(src.subtotal)},{status:'merged',destination:r.id}));
+  if(qty)newStatus='kot_sent';after={source:src.id,sourceNumber:src.number};
  }else if(action==='settle'){
   requireRole(user,'owner','manager','rider','waiter');if(!key)fail(400,'An action key is required.');
   if(user?.role==='waiter'&&!(await getCatalog(env)).settings.waitersCanSettle)fail(403,'The counter must settle this bill.');
@@ -315,10 +346,10 @@ async function kitchenAction(env:Env,id:string,body:Body,user:RoleUser,a:Actor){
 async function listTickets(env:Env,user:RoleUser){
  requireRole(user,'owner','manager','kitchen');
  type Ticket={id:string;number:string;orderId:string;orderNumber:string;station:string;channel:string;orderStatus:string;tableNumber:string|null;waiterName:string|null;createdAt:string};
- const rows=await all<Ticket>(env,`SELECT k.id,k.number,k.order_id orderId,o.number orderNumber,k.station,o.channel,o.status orderStatus,t.number tableNumber,w.name waiterName,k.created_at createdAt FROM kots k JOIN orders o ON o.id=k.order_id LEFT JOIN dining_tables t ON t.id=o.table_id LEFT JOIN staff w ON w.id=o.waiter_id WHERE o.status NOT IN ('closed','cancelled','rejected') OR o.updated_at>? ORDER BY k.seq`,new Date(Date.now()-3*3600000).toISOString());
+ const rows=await all<Ticket>(env,`SELECT k.id,k.number,k.order_id orderId,o.number orderNumber,k.station,o.channel,o.status orderStatus,t.number tableNumber,w.name waiterName,k.created_at createdAt FROM kots k JOIN orders o ON o.id=k.order_id LEFT JOIN dining_tables t ON t.id=o.table_id LEFT JOIN staff w ON w.id=o.waiter_id WHERE o.status NOT IN ('closed','cancelled','rejected','merged') OR o.updated_at>? ORDER BY k.seq`,new Date(Date.now()-3*3600000).toISOString());
  const tickets=new Map(rows.map(r=>[r.id,{...r,items:[] as ReturnType<typeof itemData>[]}]));
  if(tickets.size){
-  const items=await all<ItemRow>(env,"SELECT i.* FROM order_items i JOIN orders o ON o.id=i.order_id WHERE i.kot_id IS NOT NULL AND (o.status NOT IN ('closed','cancelled','rejected') OR o.updated_at>?) ORDER BY i.rowid",new Date(Date.now()-3*3600000).toISOString());
+  const items=await all<ItemRow>(env,"SELECT i.* FROM order_items i JOIN orders o ON o.id=i.order_id WHERE i.kot_id IS NOT NULL AND (o.status NOT IN ('closed','cancelled','rejected','merged') OR o.updated_at>?) ORDER BY i.rowid",new Date(Date.now()-3*3600000).toISOString());
   for(const i of items)tickets.get(i.kot_id!)?.items.push(itemData(i));
  }
  return response({kots:[...tickets.values()]});
@@ -361,6 +392,7 @@ export async function ordersApi(req:Request,env:Env,user:RoleUser):Promise<Respo
    try{body=object(JSON.parse(raw));}catch{fail(400,'Invalid request.');}
    await rate(env,user,ip,p==='/ops/api/orders'?'place':'write');
   }
+  if(method==='GET')await rate(env,user,ip,'read');
   if(p==='/ops/api/quote'&&method==='POST')return response({quote:(await getQuote(env,body,user)).quote});
   if(p==='/ops/api/orders'){
    if(method==='POST')return await place(env,body,user,a);
@@ -368,17 +400,24 @@ export async function ordersApi(req:Request,env:Env,user:RoleUser):Promise<Respo
    const args:(string|number|null)[]=[],filters:string[]=[];
    if(user?.role==='rider'){filters.push('o.rider_id=?');args.push(user.id);}
    if(user?.role==='waiter')filters.push("o.channel='dine-in'");
-   const day=new Date(Date.now()-86400000).toISOString();
-   filters.push("(o.status NOT IN('closed','cancelled','rejected') OR o.updated_at>=?)");args.push(day);
+   const cut=(await getSettings(env)).businessDayCutoff||'00:00';
+   const minutes=Number(cut.slice(0,2))*60+Number(cut.slice(3,5));
+   const current=Date.now(),istCutoffDate=new Date(current+19800000-minutes*60000).toISOString().slice(0,10);
+   const day=new Date(istCutoffDate+'T'+cut+':00+05:30').toISOString();
+   filters.push("(o.status NOT IN('closed','cancelled','rejected','merged') OR o.updated_at>=?)");args.push(day);
    const rows=await all<Row>(env,joinRows+' WHERE '+filters.join(' AND ')+' ORDER BY o.seq DESC LIMIT 1000',...args);
-   return response({orders:rows.map(r=>orderData(r,user?.role==='waiter'&&r.waiter_id!==user.id))});
+   return response({orders:rows.map(r=>user?.role==='waiter'&&r.waiter_id!==user.id?{...orderData(r,true),token:''}:orderData(r))});
   }
   const o=p.match(/^\/ops\/api\/orders\/([^/]+)(\/action)?$/);
   if(o){
    requireRole(user,'owner','manager','waiter','rider');
    const r=await findOrder(env,o[1]);scope(r,user,!o[2]);
    if(o[2]&&method==='POST')return await mutate(env,r,body,user,a);
-   if(!o[2]&&method==='GET')return response({order:await detail(env,r,user?.role==='waiter'&&r.waiter_id!==user.id)});
+   if(!o[2]&&method==='GET'){
+    const shared=user?.role==='waiter'&&r.waiter_id!==user.id;
+    const result=await detail(env,r,shared);if(shared)result.token='';
+    return response({order:result});
+   }
   }
   const tracking=p.match(/^\/ops\/api\/track\/([a-f0-9]{64})$/);
   if(tracking){const r=await findOrder(env,tracking[1],true);if(method==='GET')return response({order:await detail(env,r,true)});return await mutate(env,r,body,null,{...a,id:null,role:'customer',name:'Customer'},true);}

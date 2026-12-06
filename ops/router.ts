@@ -1,6 +1,6 @@
 import type {User,Env} from './types';
 import {authApi,currentUser,loginPage} from './auth';
-import {catalogApi} from './catalog';
+import {catalogApi,getCatalog} from './catalog';
 import {ordersApi} from './orders';
 import {backupApi} from './backup';
 import {managementApi} from './management';
@@ -36,6 +36,6 @@ export async function operationalPage(req:Request,env:Env):Promise<Screen|null>{
   if(!portals[area].includes(user.role))return {title:'Workspace access',body:'<main class="wrap section"><h1>Choose your workspace</h1><p>This area requires a different staff role.</p><a href="/'+(user.role==='owner'||user.role==='manager'?'admin':user.role)+'">Open my workspace</a></main>',status:403,staff:true};
   const body=staffPage(p,user);return body?{body,title:'GADA staff workspace',status:200,staff:true}:null;
  }
- const body=customerPage(p);
+ const body=customerPage(p,p==='/order'?await getCatalog(env):undefined);
  return body?{body,title:p==='/order'?'Order online':p==='/checkout'?'Checkout':p.startsWith('/track/')?'Order tracking':'Receipt',status:200}:null;
 }
