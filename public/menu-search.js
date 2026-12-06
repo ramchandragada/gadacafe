@@ -46,5 +46,5 @@
     sections.forEach(({section}) => observer.observe(section));
   }
   links.forEach(link => link.addEventListener('click', () => markCurrent(link.hash.slice(1))));
-  markCurrent(location.hash.slice(1) || sections[0].section.id);
+  if (sections.length) markCurrent(location.hash.slice(1) || sections[0].section.id);
 })();
