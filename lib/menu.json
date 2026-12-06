@@ -17,49 +17,57 @@
         "id": "spl-tea",
         "name": "Spl. Tea",
         "price": "55",
-        "diet": "Veg"
+        "diet": "Veg",
+        "description": "Special Irani chai."
       },
       {
         "id": "coffee",
         "name": "Coffee",
         "price": "55",
-        "diet": "Veg"
+        "diet": "Veg",
+        "description": "Hot brewed coffee."
       },
       {
         "id": "milk-single-double",
         "name": "Milk (single/double)",
         "price": "55/65",
-        "diet": "Veg"
+        "diet": "Veg",
+        "description": "Hot milk, available in single and double portions."
       },
       {
         "id": "bournvita",
         "name": "Bournvita",
         "price": "70",
-        "diet": "Veg"
+        "diet": "Veg",
+        "description": "Hot malted chocolate milk drink."
       },
       {
         "id": "hot-chocolate",
         "name": "Hot Chocolate",
         "price": "100",
-        "diet": "Veg"
+        "diet": "Veg",
+        "description": "Rich hot cocoa beverage."
       },
       {
         "id": "black-tea",
         "name": "Black Tea",
         "price": "65",
-        "diet": "Veg"
+        "diet": "Veg",
+        "description": "Brewed tea without milk."
       },
       {
         "id": "green-tea",
         "name": "Green Tea",
         "price": "60",
-        "diet": "Veg"
+        "diet": "Veg",
+        "description": "Light brewed green tea."
       },
       {
         "id": "irani-saffron-tea",
         "name": "Irani Saffron Tea",
         "price": "80",
-        "diet": "Veg"
+        "diet": "Veg",
+        "description": "Aromatic saffron-infused Irani tea."
       }
     ]
   },
@@ -73,67 +81,93 @@
         "id": "cream-roll",
         "name": "Cream Roll",
         "price": "35",
-        "diet": "Veg"
+        "diet": "Veg",
+        "description": "Flaky puff pastry roll filled with sweet cream."
       },
       {
         "id": "apricot-cake",
         "name": "Apricot Cake",
         "price": "80",
-        "diet": "Veg"
+        "diet": "Veg",
+        "tags": [
+          "check-egg"
+        ],
+        "description": "Bakery sponge cake with apricot."
       },
       {
         "id": "coconut-cake",
         "name": "Coconut Cake",
         "price": "55",
-        "diet": "Veg"
+        "diet": "Veg",
+        "tags": [
+          "check-egg"
+        ],
+        "description": "Traditional coconut bakery cake."
       },
       {
         "id": "jam-roll",
         "name": "Jam Roll",
         "price": "55",
-        "diet": "Veg"
+        "diet": "Veg",
+        "tags": [
+          "check-egg"
+        ],
+        "description": "Rolled sponge cake with fruit jam filling."
       },
       {
         "id": "mawa-cake",
         "name": "Mawa Cake",
         "price": "55",
-        "diet": "Egg"
+        "diet": "Egg",
+        "description": "Classic Irani mawa (khoya) cake."
       },
       {
         "id": "lamington-cake",
         "name": "Lamington Cake",
         "price": "65",
-        "diet": "Veg"
+        "diet": "Veg",
+        "tags": [
+          "check-egg"
+        ],
+        "description": "Sponge cake coated in chocolate and desiccated coconut."
       },
       {
         "id": "nankatai",
         "name": "Nankatai",
         "price": "55",
-        "diet": "Veg"
+        "diet": "Veg",
+        "description": "Traditional Indian shortbread biscuit."
       },
       {
         "id": "roat",
         "name": "Roat",
         "price": "55",
-        "diet": "Veg"
+        "diet": "Veg",
+        "description": "Traditional Irani semolina and dry-fruit biscuit."
       },
       {
         "id": "chocolate-brownie",
         "name": "Chocolate Brownie",
         "price": "70",
-        "diet": "Veg"
+        "diet": "Veg",
+        "tags": [
+          "check-egg"
+        ],
+        "description": "Rich baked chocolate brownie."
       },
       {
         "id": "bakery-products-200g",
         "name": "Bakery Products (200g)",
         "price": "110",
-        "diet": "Veg"
+        "diet": "Veg",
+        "description": "Assorted packaged bakery items (200 grams pack)."
       },
       {
         "id": "plum-walnut-marble-mawa-cake",
         "name": "Plum / Walnut / Marble / Mawa Cake",
         "price": "200",
-        "diet": "Egg"
+        "diet": "Egg",
+        "description": "Choose plum, walnut, marble or mawa cake."
       }
     ]
   },
@@ -148,91 +182,106 @@
         "name": "Bun Maska",
         "price": "60",
         "diet": "Veg",
-        "bestseller": true
+        "bestseller": true,
+        "description": "Soft Irani bun slathered with butter."
       },
       {
         "id": "bun-maska-jam",
         "name": "Bun Maska Jam",
         "price": "70",
-        "diet": "Veg"
+        "diet": "Veg",
+        "description": "Soft Irani bun with butter and fruit jam."
       },
       {
         "id": "cheese-bun-maska",
         "name": "Cheese Bun Maska",
         "price": "85",
-        "diet": "Veg"
+        "diet": "Veg",
+        "description": "Irani bun with butter and cheese."
       },
       {
         "id": "broon-maska",
         "name": "Broon Maska",
         "price": "50",
-        "diet": "Veg"
+        "diet": "Veg",
+        "description": "Crusty Irani broon bread with butter."
       },
       {
         "id": "broon-maska-jam",
         "name": "Broon Maska Jam",
         "price": "60",
-        "diet": "Veg"
+        "diet": "Veg",
+        "description": "Crusty Irani broon bread with butter and fruit jam."
       },
       {
         "id": "bread-butter",
         "name": "Bread Butter",
         "price": "50",
-        "diet": "Veg"
+        "diet": "Veg",
+        "description": "Sliced bread with butter."
       },
       {
         "id": "bread-butter-jam",
         "name": "Bread Butter Jam",
         "price": "60",
-        "diet": "Veg"
+        "diet": "Veg",
+        "description": "Sliced bread with butter and fruit jam."
       },
       {
         "id": "cheese-sandwich",
         "name": "Cheese Sandwich",
         "price": "85",
-        "diet": "Veg"
+        "diet": "Veg",
+        "description": "Classic cold/plain cheese sandwich."
       },
       {
         "id": "toast-butter",
         "name": "Toast Butter",
         "price": "60",
-        "diet": "Veg"
+        "diet": "Veg",
+        "description": "Toasted bread slices with butter."
       },
       {
         "id": "toast-butter-jam",
         "name": "Toast Butter Jam",
         "price": "70",
-        "diet": "Veg"
+        "diet": "Veg",
+        "description": "Toasted bread slices with butter and jam."
       },
       {
         "id": "toast-honey",
         "name": "Toast Honey",
         "price": "85",
-        "diet": "Veg"
+        "diet": "Veg",
+        "description": "Toasted bread slices drizzled with honey."
       },
       {
         "id": "cheese-toast",
         "name": "Cheese Toast",
         "price": "100",
-        "diet": "Veg"
+        "diet": "Veg",
+        "description": "Toasted bread topped with melted cheese."
       },
       {
         "id": "chilly-cheese-toast",
         "name": "Chilly Cheese Toast",
         "price": "110",
-        "diet": "Veg"
+        "diet": "Veg",
+        "description": "Toasted bread topped with cheese and green chillies."
       },
       {
         "id": "baked-beans-on-toast",
         "name": "Baked Beans on Toast",
         "price": "100",
-        "diet": "Veg"
+        "diet": "Veg",
+        "description": "Toasted bread topped with savoury baked beans."
       },
       {
         "id": "bun-broon-slice-bread-plain",
         "name": "Bun / Broon / Slice Bread (Plain)",
         "price": "35/25/8",
-        "diet": "Veg"
+        "diet": "Veg",
+        "description": "Choose a plain bun, broon or slice of bread."
       }
     ]
   },
@@ -246,19 +295,22 @@
         "id": "butter-croissant",
         "name": "Butter Croissant",
         "price": "100",
-        "diet": "Veg"
+        "diet": "Veg",
+        "description": "Flaky laminated butter croissant."
       },
       {
         "id": "chocolate-croissant",
         "name": "Chocolate Croissant",
         "price": "120",
-        "diet": "Veg"
+        "diet": "Veg",
+        "description": "Flaky croissant with chocolate filling."
       },
       {
         "id": "cheese-croissant",
         "name": "Cheese Croissant",
         "price": "130",
-        "diet": "Veg"
+        "diet": "Veg",
+        "description": "Flaky savoury croissant with cheese."
       }
     ]
   },
@@ -272,170 +324,198 @@
         "id": "chicken-kheema",
         "name": "Chicken Kheema",
         "price": "185",
-        "diet": "Non-veg"
+        "diet": "Non-veg",
+        "description": "Spiced minced chicken curry, Parsi/Irani style."
       },
       {
         "id": "chicken-kheema-gotala",
         "name": "Chicken Kheema Gotala",
         "price": "195",
-        "diet": "Non-veg"
+        "diet": "Non-veg",
+        "description": "Spiced minced chicken scrambled with egg."
       },
       {
         "id": "mutton-kheema",
         "name": "Mutton Kheema",
         "price": "255",
-        "diet": "Non-veg"
+        "diet": "Non-veg",
+        "description": "Slow-cooked spiced minced mutton."
       },
       {
         "id": "mutton-kheema-gotala",
         "name": "Mutton Kheema Gotala",
         "price": "265",
-        "diet": "Non-veg"
+        "diet": "Non-veg",
+        "description": "Spiced minced mutton scrambled with egg."
       },
       {
         "id": "kheema-par-edu",
         "name": "Kheema Par Edu",
         "price": "195/265",
-        "diet": "Non-veg"
+        "diet": "Non-veg",
+        "description": "Spiced chicken or mutton kheema topped with sunny-side-up eggs."
       },
       {
         "id": "bheja-fry-masala",
         "name": "Bheja Fry / Masala",
         "price": "265",
-        "diet": "Non-veg"
+        "diet": "Non-veg",
+        "description": "Spiced pan-fried or masala lamb brain."
       },
       {
         "id": "omelette",
         "name": "Omelette",
         "price": "75",
-        "diet": "Egg"
+        "diet": "Egg",
+        "description": "Classic plain beaten-egg omelette."
       },
       {
         "id": "cheese-omelette",
         "name": "Cheese Omelette",
         "price": "115",
-        "diet": "Egg"
+        "diet": "Egg",
+        "description": "Fluffy omelette stuffed with cheese."
       },
       {
         "id": "egg-white-omelette",
         "name": "Egg White Omelette",
         "price": "110",
-        "diet": "Egg"
+        "diet": "Egg",
+        "description": "Omelette made with egg whites."
       },
       {
         "id": "egg-white-masala-omelette",
         "name": "Egg White Masala Omelette",
         "price": "135",
-        "diet": "Egg"
+        "diet": "Egg",
+        "description": "Egg white omelette cooked with onions, tomatoes, chillies & spices."
       },
       {
         "id": "chicken-masala-omelette",
         "name": "Chicken Masala Omelette",
         "price": "150",
-        "diet": "Non-veg"
+        "diet": "Non-veg",
+        "description": "Spiced omelette loaded with cooked chicken and masala."
       },
       {
         "id": "chicken-cheese-masala-omelette",
         "name": "Chicken Cheese Masala Omelette",
         "price": "170",
-        "diet": "Non-veg"
+        "diet": "Non-veg",
+        "description": "Chicken masala omelette finished with melted cheese."
       },
       {
         "id": "chicken-cheese-omelette",
         "name": "Chicken Cheese Omelette",
         "price": "165",
-        "diet": "Non-veg"
+        "diet": "Non-veg",
+        "description": "Omelette filled with chicken and cheese."
       },
       {
         "id": "masala-omelette",
         "name": "Masala Omelette",
         "price": "115",
-        "diet": "Egg"
+        "diet": "Egg",
+        "description": "Indian-style omelette with chopped onions, tomatoes, green chillies & coriander."
       },
       {
         "id": "masala-cheese-omelette",
         "name": "Masala Cheese Omelette",
         "price": "145",
-        "diet": "Egg"
+        "diet": "Egg",
+        "description": "Indian-style masala omelette topped with cheese."
       },
       {
         "id": "half-fry",
         "name": "Half Fry",
         "price": "75",
-        "diet": "Egg"
+        "diet": "Egg",
+        "description": "Sunny-side-up fried egg."
       },
       {
         "id": "full-fry-alta-palti",
         "name": "Full Fry (Alta Palti)",
         "price": "80",
-        "diet": "Egg"
+        "diet": "Egg",
+        "description": "Double-sided flipped fried egg (Alta Palti style)."
       },
       {
         "id": "veg-omelette",
         "name": "Veg Omelette",
         "price": "125",
-        "diet": "Egg"
+        "diet": "Veg",
+        "description": "Savoury gram-flour pancake."
       },
       {
         "id": "veg-cheese-omelette",
         "name": "Veg Cheese Omelette",
         "price": "150",
-        "diet": "Egg"
+        "diet": "Veg",
+        "description": "Savoury omelette with cheese."
       },
       {
         "id": "paneer-bhurji",
         "name": "Paneer Bhurji",
         "price": "175",
-        "diet": "Veg"
+        "diet": "Veg",
+        "description": "Spiced scrambled cottage cheese."
       },
       {
         "id": "egg-bhurji",
         "name": "Egg Bhurji",
         "price": "120",
-        "diet": "Egg"
+        "diet": "Egg",
+        "description": "Indian-style spiced scrambled eggs."
       },
       {
         "id": "cheese-egg-bhurji",
         "name": "Cheese Egg Bhurji",
         "price": "145",
-        "diet": "Egg"
+        "diet": "Egg",
+        "description": "Spiced scrambled eggs enriched with cheese."
       },
       {
         "id": "chicken-bhurji",
         "name": "Chicken Bhurji",
         "price": "165",
-        "diet": "Non-veg"
+        "diet": "Non-veg",
+        "description": "Spiced scrambled eggs tossed with shredded/minced chicken."
       },
       {
         "id": "chicken-cheese-bhurji",
         "name": "Chicken Cheese Bhurji",
         "price": "185",
-        "diet": "Non-veg"
+        "diet": "Non-veg",
+        "description": "Chicken and egg bhurji topped with melted cheese."
       },
       {
         "id": "akuri-parsi-bhurji",
         "name": "Akuri (Parsi Bhurji)",
         "price": "135",
         "diet": "Egg",
-        "bestseller": true
+        "bestseller": true,
+        "description": "Creamy, mildly spiced Parsi-style scrambled eggs."
       },
       {
         "id": "scrambled-eggs",
         "name": "Scrambled Eggs",
         "price": "90",
-        "diet": "Egg"
+        "diet": "Egg",
+        "description": "Soft, classic Western-style scrambled eggs."
       },
       {
         "id": "kuku-sabzi-irani-omelette-dill-leaves-with-berries",
         "name": "Kuku Sabzi (Irani Omelette, dill leaves with berries)",
         "price": "155",
-        "diet": "Egg"
+        "diet": "Egg",
+        "description": "Persian herb omelette with dill and barberries."
       },
       {
         "id": "malai-plate",
         "name": "Malai Plate",
         "price": "135",
-        "diet": "Veg"
+        "diet": "Veg",
+        "description": "Fresh thick cream (malai) served on a plate."
       }
     ]
   },
@@ -449,103 +529,120 @@
         "id": "bun-omelette",
         "name": "Bun Omelette",
         "price": "110",
-        "diet": "Egg"
+        "diet": "Egg",
+        "description": "Omelette served inside a soft Irani bun."
       },
       {
         "id": "bun-masala-omelette",
         "name": "Bun Masala Omelette",
         "price": "150",
-        "diet": "Egg"
+        "diet": "Egg",
+        "description": "Spiced masala omelette served inside a soft Irani bun."
       },
       {
         "id": "bun-cheese-masala-omelette",
         "name": "Bun Cheese Masala Omelette",
         "price": "175",
-        "diet": "Egg"
+        "diet": "Egg",
+        "description": "Masala omelette and cheese inside an Irani bun."
       },
       {
         "id": "bun-butter-omelette",
         "name": "Bun Butter Omelette",
         "price": "125",
-        "diet": "Egg"
+        "diet": "Egg",
+        "description": "Buttered Irani bun stuffed with an omelette."
       },
       {
         "id": "bun-cheese-omelette",
         "name": "Bun Cheese Omelette",
         "price": "155",
-        "diet": "Egg"
+        "diet": "Egg",
+        "description": "Irani bun stuffed with a cheese omelette."
       },
       {
         "id": "chicken-cheese-bun-masala-omelette",
         "name": "Chicken Cheese Bun Masala Omelette",
         "price": "200",
-        "diet": "Non-veg"
+        "diet": "Non-veg",
+        "description": "Irani bun stuffed with chicken, cheese, and masala omelette."
       },
       {
         "id": "bread-omelette",
         "name": "Bread Omelette",
         "price": "95",
-        "diet": "Egg"
+        "diet": "Egg",
+        "description": "Classic omelette served with sliced bread."
       },
       {
         "id": "bread-butter-omelette",
         "name": "Bread Butter Omelette",
         "price": "110",
-        "diet": "Egg"
+        "diet": "Egg",
+        "description": "Buttered bread served with an omelette."
       },
       {
         "id": "bread-cheese-omelette",
         "name": "Bread Cheese Omelette",
         "price": "130",
-        "diet": "Egg"
+        "diet": "Egg",
+        "description": "Bread served with a cheese omelette."
       },
       {
         "id": "toast-omelette",
         "name": "Toast Omelette",
         "price": "110",
-        "diet": "Egg"
+        "diet": "Egg",
+        "description": "Toasted bread served with an omelette."
       },
       {
         "id": "toast-butter-omelette",
         "name": "Toast Butter Omelette",
         "price": "125",
-        "diet": "Egg"
+        "diet": "Egg",
+        "description": "Buttered toast served with an omelette."
       },
       {
         "id": "cheese-toast-omelette",
         "name": "Cheese Toast Omelette",
         "price": "150",
-        "diet": "Egg"
+        "diet": "Egg",
+        "description": "Cheese toast served with an omelette."
       },
       {
         "id": "chicken-mayo-sandwich",
         "name": "Chicken Mayo Sandwich",
         "price": "125",
-        "diet": "Non-veg"
+        "diet": "Non-veg",
+        "description": "Shredded chicken mixed with creamy mayonnaise in bread."
       },
       {
         "id": "chicken-samosa",
         "name": "Chicken Samosa",
         "price": "55",
-        "diet": "Non-veg"
+        "diet": "Non-veg",
+        "description": "Crispy fried pastry pocket filled with spiced minced chicken."
       },
       {
         "id": "veg-samosa",
         "name": "Veg Samosa",
         "price": "45",
-        "diet": "Veg"
+        "diet": "Veg",
+        "description": "Crispy fried pastry pocket filled with spiced potato & peas."
       },
       {
         "id": "french-toast",
         "name": "French Toast",
         "price": "115",
-        "diet": "Egg"
+        "diet": "Egg",
+        "description": "Bread slices dipped in sweet egg batter and pan-fried."
       },
       {
         "id": "masala-french-toast",
         "name": "Masala French Toast",
         "price": "125",
-        "diet": "Egg"
+        "diet": "Egg",
+        "description": "Savoury spiced egg-battered pan-fried bread."
       }
     ]
   },
@@ -559,43 +656,50 @@
         "id": "french-fries",
         "name": "French Fries",
         "price": "135",
-        "diet": "Veg"
+        "diet": "Veg",
+        "description": "Classic salted golden potato fries."
       },
       {
         "id": "cheese-french-fries",
         "name": "Cheese French Fries",
         "price": "155",
-        "diet": "Veg"
+        "diet": "Veg",
+        "description": "Golden French fries topped with melted cheese / cheese sauce."
       },
       {
         "id": "peri-peri-fries",
         "name": "Peri Peri Fries",
         "price": "155",
-        "diet": "Veg"
+        "diet": "Veg",
+        "description": "Fries tossed in peri-peri seasoning."
       },
       {
         "id": "cheese-peri-peri-fries",
         "name": "Cheese Peri Peri Fries",
         "price": "185",
-        "diet": "Veg"
+        "diet": "Veg",
+        "description": "Peri-peri seasoned fries topped with cheese."
       },
       {
         "id": "chicken-fingers",
         "name": "Chicken Fingers",
         "price": "175",
-        "diet": "Non-veg"
+        "diet": "Non-veg",
+        "description": "Crispy breaded fried chicken strips."
       },
       {
         "id": "fish-fingers",
         "name": "Fish Fingers",
         "price": "245",
-        "diet": "Non-veg"
+        "diet": "Non-veg",
+        "description": "Crispy crumb-fried fish strips."
       },
       {
         "id": "fish-fingers-chips",
         "name": "Fish Fingers & Chips",
         "price": "345",
-        "diet": "Non-veg"
+        "diet": "Non-veg",
+        "description": "Crispy fried fish fingers served alongside French fries."
       }
     ]
   },
@@ -609,31 +713,36 @@
         "id": "veg-cutlet-2-pcs",
         "name": "Veg Cutlet (2 pcs)",
         "price": "135",
-        "diet": "Veg"
+        "diet": "Veg",
+        "description": "Two crispy crumb-fried spiced vegetable patties."
       },
       {
         "id": "veg-cheese-cutlet-2-pcs",
         "name": "Veg Cheese Cutlet (2 pcs)",
         "price": "155",
-        "diet": "Veg"
+        "diet": "Veg",
+        "description": "Two vegetable cutlets stuffed with cheese."
       },
       {
         "id": "chicken-cutlet-2-pcs",
         "name": "Chicken Cutlet (2 pcs)",
         "price": "155",
-        "diet": "Non-veg"
+        "diet": "Non-veg",
+        "description": "Two crispy crumb-fried minced chicken patties."
       },
       {
         "id": "chicken-cheese-cutlet-2-pcs",
         "name": "Chicken Cheese Cutlet (2 pcs)",
         "price": "165",
-        "diet": "Non-veg"
+        "diet": "Non-veg",
+        "description": "Two minced chicken cutlets with a melted cheese centre."
       },
       {
         "id": "mutton-cutlet-2-pcs",
         "name": "Mutton Cutlet (2 pcs)",
         "price": "165",
-        "diet": "Non-veg"
+        "diet": "Non-veg",
+        "description": "Two crispy crumb-fried spiced minced mutton patties."
       }
     ]
   },
@@ -647,55 +756,64 @@
         "id": "grilled-bun-maska",
         "name": "Grilled Bun Maska",
         "price": "105",
-        "diet": "Veg"
+        "diet": "Veg",
+        "description": "Toasted/grilled Irani bun with butter."
       },
       {
         "id": "grilled-cheese-bun-maska",
         "name": "Grilled Cheese Bun Maska",
         "price": "135",
-        "diet": "Veg"
+        "diet": "Veg",
+        "description": "Grilled Irani bun with butter and melted cheese."
       },
       {
         "id": "cheese-grilled-sandwich",
         "name": "Cheese Grilled Sandwich",
         "price": "155",
-        "diet": "Veg"
+        "diet": "Veg",
+        "description": "Toasted grill sandwich loaded with cheese."
       },
       {
         "id": "cheese-grilled-bun-omelette",
         "name": "Cheese Grilled Bun Omelette",
         "price": "175",
-        "diet": "Egg"
+        "diet": "Egg",
+        "description": "Grilled bun stuffed with omelette and melted cheese."
       },
       {
         "id": "chilly-cheese-grilled-sandwich",
         "name": "Chilly Cheese Grilled Sandwich",
         "price": "165",
-        "diet": "Veg"
+        "diet": "Veg",
+        "description": "Grilled sandwich with melted cheese and spicy green chillies."
       },
       {
         "id": "chicken-cheese-grilled-sandwich",
         "name": "Chicken Cheese Grilled Sandwich",
         "price": "210",
-        "diet": "Non-veg"
+        "diet": "Non-veg",
+        "description": "Grilled sandwich stuffed with spiced chicken and cheese."
       },
       {
         "id": "chicken-mayo-grilled-sandwich",
         "name": "Chicken Mayo Grilled Sandwich",
         "price": "210",
-        "diet": "Non-veg"
+        "diet": "Non-veg",
+        "description": "Grilled sandwich filled with creamy chicken mayonnaise."
       },
       {
         "id": "veg-cheese-grilled-sandwich",
         "name": "Veg Cheese Grilled Sandwich",
         "price": "200",
-        "diet": "Veg"
+        "diet": "Veg",
+        "description": "Grilled sandwich with mixed vegetables and melted cheese."
       },
       {
         "id": "corn-cheese-grilled-sandwich",
         "name": "Corn Cheese Grilled Sandwich",
         "price": "200",
-        "diet": "Veg"
+        "diet": "Veg",
+        "description": "Grilled sandwich with sweet corn kernels and melted cheese."
       }
     ]
   },
@@ -709,19 +827,22 @@
         "id": "veg-double-decker",
         "name": "Veg Double Decker",
         "price": "155",
-        "diet": "Veg"
+        "diet": "Veg",
+        "description": "Three-layered club-style toasted vegetable sandwich."
       },
       {
         "id": "chicken-double-decker",
         "name": "Chicken Double Decker",
         "price": "165",
-        "diet": "Non-veg"
+        "diet": "Non-veg",
+        "description": "Three-layered club-style toasted chicken sandwich."
       },
       {
         "id": "mutton-double-decker",
         "name": "Mutton Double Decker",
         "price": "175",
-        "diet": "Non-veg"
+        "diet": "Non-veg",
+        "description": "Three-layered club-style toasted spiced mutton sandwich."
       }
     ]
   },
@@ -765,19 +886,22 @@
         "id": "veg-dum-biryani",
         "name": "Veg Dum Biryani",
         "price": "300",
-        "diet": "Veg"
+        "diet": "Veg",
+        "description": "Aromatic slow-cooked vegetable dum biryani."
       },
       {
         "id": "chicken-dum-biryani",
         "name": "Chicken Dum Biryani",
         "price": "385",
-        "diet": "Non-veg"
+        "diet": "Non-veg",
+        "description": "Traditional slow-cooked dum biryani with spiced chicken."
       },
       {
         "id": "mutton-dum-biryani",
         "name": "Mutton Dum Biryani",
         "price": "475",
-        "diet": "Non-veg"
+        "diet": "Non-veg",
+        "description": "Traditional slow-cooked dum biryani with tender spiced mutton."
       }
     ]
   },
@@ -791,13 +915,15 @@
         "id": "egg-curry",
         "name": "Egg Curry",
         "price": "165",
-        "diet": "Egg"
+        "diet": "Egg",
+        "description": "Boiled eggs simmered in a rich, spiced Irani/Indian onion-tomato gravy."
       },
       {
         "id": "egg-curry-with-rice",
         "name": "Egg Curry with Rice",
         "price": "250",
-        "diet": "Egg"
+        "diet": "Egg",
+        "description": "Spiced egg curry served alongside steamed rice."
       }
     ]
   },
@@ -811,74 +937,86 @@
         "id": "irani-baked-cheese-cake",
         "name": "Irani Baked Cheese Cake",
         "price": "165",
-        "diet": "Veg"
+        "diet": "Veg",
+        "description": "Rich, oven-baked Irani-style cheesecake."
       },
       {
         "id": "tiramisu",
         "name": "Tiramisu",
         "price": "150",
-        "diet": "Veg"
+        "diet": "Veg",
+        "description": "Coffee-soaked layered mascarpone dessert."
       },
       {
         "id": "chocolate-mocha",
         "name": "Chocolate Mocha",
         "price": "140",
-        "diet": "Veg"
+        "diet": "Veg",
+        "description": "Coffee and chocolate layered dessert."
       },
       {
         "id": "irani-mousse-cake",
         "name": "Irani Mousse Cake",
         "price": "130",
-        "diet": "Veg"
+        "diet": "Veg",
+        "description": "Light, airy chocolate mousse cake."
       },
       {
         "id": "banana-nutella",
         "name": "Banana Nutella",
         "price": "130",
-        "diet": "Veg"
+        "diet": "Veg",
+        "description": "Banana dessert layered with Nutella hazelnut spread."
       },
       {
         "id": "red-velvet",
         "name": "Red Velvet",
         "price": "130",
-        "diet": "Veg"
+        "diet": "Veg",
+        "description": "Classic crimson red velvet cake slice with cream cheese frosting."
       },
       {
         "id": "cheese-cake-blueberry-hazelnut",
         "name": "Cheese Cake (Blueberry / Hazelnut)",
         "price": "130",
-        "diet": "Veg"
+        "diet": "Veg",
+        "description": "Choice of Blueberry or Hazelnut topped cheesecake."
       },
       {
         "id": "caramel-custard",
         "name": "Caramel Custard",
         "price": "150",
         "diet": "Egg",
-        "bestseller": true
+        "bestseller": true,
+        "description": "Signature silky baked egg custard with dark caramel glaze."
       },
       {
         "id": "macaron",
         "name": "Macaron",
         "price": "80",
-        "diet": "Egg"
+        "diet": "Egg",
+        "description": "Delicate French almond meringue cookie."
       },
       {
         "id": "dark-chocolate-tart",
         "name": "Dark Chocolate Tart",
         "price": "70",
-        "diet": "Veg"
+        "diet": "Veg",
+        "description": "Crisp tart shell filled with rich dark chocolate ganache."
       },
       {
         "id": "irani-baklava",
         "name": "Irani Baklava",
         "price": "140",
-        "diet": "Veg"
+        "diet": "Veg",
+        "description": "Layered filo pastry with nuts and honey/sugar syrup."
       },
       {
         "id": "irani-baklava-box",
         "name": "Irani Baklava Box",
         "price": "375",
-        "diet": "Veg"
+        "diet": "Veg",
+        "description": "Assorted box of Irani Baklawa for takeaway/gifting."
       }
     ]
   },
@@ -892,49 +1030,57 @@
         "id": "ardeshir-ardy-s",
         "name": "Ardeshir (Ardy's)",
         "price": "45",
-        "diet": "Veg"
+        "diet": "Veg",
+        "description": "Bottled soda."
       },
       {
         "id": "ardy-s-jeera-masala-soda-ginger",
         "name": "Ardy's Jeera Masala Soda / Ginger",
         "price": "50",
-        "diet": "Veg"
+        "diet": "Veg",
+        "description": "Choice of Ardy's cumin-spiced masala soda or ginger fizz."
       },
       {
         "id": "irani-shekanjabeen",
         "name": "Irani Shekanjabeen",
         "price": "85/100",
-        "diet": "Veg"
+        "diet": "Veg",
+        "description": "Persian mint and lime refresher in regular or large."
       },
       {
         "id": "irani-fresh-lime",
         "name": "Irani Fresh Lime",
         "price": "85/100",
-        "diet": "Veg"
+        "diet": "Veg",
+        "description": "Fresh lime drink in regular or large."
       },
       {
         "id": "lemon-ice-tea",
         "name": "Lemon Ice Tea",
         "price": "100",
-        "diet": "Veg"
+        "diet": "Veg",
+        "description": "Chilled lemon-flavoured brewed iced tea."
       },
       {
         "id": "cold-coffee",
         "name": "Cold Coffee",
         "price": "120",
-        "diet": "Veg"
+        "diet": "Veg",
+        "description": "Chilled blended creamy cold coffee."
       },
       {
         "id": "rose-sharbat-soda",
         "name": "Rose Sharbat / Soda",
         "price": "85/95",
-        "diet": "Veg"
+        "diet": "Veg",
+        "description": "Rose syrup with water or soda, in regular or large."
       },
       {
         "id": "packaged-water",
         "name": "Packaged Water",
         "price": "10/20",
-        "diet": "Veg"
+        "diet": "Veg",
+        "description": "Bottled drinking water in small or large."
       }
     ]
   }
