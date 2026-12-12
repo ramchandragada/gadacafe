@@ -1,3 +1,7 @@
+import {routeApi, operationalPage} from './ops/router.ts';
+import {getSettings} from './ops/catalog.ts';
+import {legalPage, legalTitles} from './ops/legal.ts';
+import {scheduledBackup} from './ops/backup.ts';
 import {home,visit,header,footer} from './lib/pages.mjs';
 import {settings as s} from './lib/settings.mjs';
 import {api,bookPage,ownerPage} from './lib/bookings.mjs';
@@ -28,17 +32,26 @@ async function checkDomain(){
     ready=result.ok && result.headers.get('x-gada-domain')==='active' && await result.text()===proof;
   } catch { ready=false; }
 }
-export default {async fetch(request,env,ctx){const url=new URL(request.url);let p=url.pathname;
+function operationScreen(path,screen) {
+  const content=screen.staff ? screen.body : header(path)+'<main id="main">'+screen.body+'</main>'+footer();
+  const page=`<!doctype html><html lang="en-IN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${screen.title} | GADA Cafe</title><meta name="robots" content="noindex,nofollow"><link rel="icon" href="/brand/gada-monogram.svg"><link rel="stylesheet" href="/site.css"></head><body>${content}</body></html>`;
+  return new Response(page,{status:screen.status,headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'private, no-store','Referrer-Policy':'no-referrer','X-Robots-Tag':'noindex, nofollow'}});
+}
+export default {async scheduled(event,env,ctx){ctx.waitUntil(scheduledBackup(env));},async fetch(request,env,ctx){const url=new URL(request.url);let p=url.pathname;
 if(p===probePath&&url.origin===origin)return new Response(proof,{headers:{'x-gada-domain':'active','cache-control':'no-store'}});
 if(url.origin===s.hosting&&Date.now()>nextProbe&&ctx?.waitUntil){
   nextProbe=Date.now()+60000;ctx.waitUntil(checkDomain());
 }
 if(url.host==='www.gada.cafe'||url.protocol==='http:'&&url.host==='gada.cafe'||(ready||env?.CANONICAL_REDIRECT==='1')&&url.origin===s.hosting)return Response.redirect(origin+p+url.search,301);
-if(p==='/order'||p==='/order/')return Response.redirect(url.origin+'/menu'+url.search,302);
+if(p.startsWith('/ops/api/'))return routeApi(request,env);
 if(p.startsWith('/api/'))return api(request,env);
 if(!['GET','HEAD'].includes(request.method))return response('Method not allowed','text/plain',405);
 if(p==='/robots.txt')return response('User-agent: *\nAllow: /\nDisallow: /cafemitra\nDisallow: /api/\nSitemap: '+origin+'/sitemap.xml','text/plain');
 if(p==='/sitemap.xml')return response('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+publics.map(v=>'<url><loc>'+origin+v+'</loc></url>').join('')+'</urlset>','application/xml');
 if(Object.hasOwn(assets,p)){const [mime,base64]=assets[p];return new Response(request.method==='HEAD'?null:Uint8Array.from(atob(base64),c=>c.charCodeAt(0)),{headers:{'content-type':mime,'cache-control':'public, max-age=86400','x-content-type-options':'nosniff'}});}
 if(p.length>1&&p.endsWith('/'))return Response.redirect(url.origin+p.slice(0,-1)+url.search,301);
+if(p==='/order' && !(await getSettings(env)).onlineOrderingEnabled)return Response.redirect(url.origin+'/menu'+url.search,302);
+if(Object.hasOwn(legalTitles,p))return operationScreen(p,{title:legalTitles[p],status:200,body:legalPage(p,await getSettings(env))});
+const screen=await operationalPage(request,env);
+if(screen)return operationScreen(p,screen);
 return response(request.method==='HEAD'?null:html(p),'text/html; charset=utf-8',Object.hasOwn(routes,p)?200:404);}};
