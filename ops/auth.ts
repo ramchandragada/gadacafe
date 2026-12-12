@@ -57,14 +57,23 @@ async function readBody(req:Request){
  const all=new Uint8Array(bytes);let i=0;for(const chunk of chunks){all.set(chunk,i);i+=chunk.length;}
  const obj=JSON.parse(new TextDecoder().decode(all));if(!obj||typeof obj!=='object'||Array.isArray(obj))throw new Error('Invalid fields.');return obj;
 }
+export function testSignInEnabled(req:Request, env:Env) {
+ return env.OPERATIONS_PILOT==='1' && env.PILOT_SIMULATION==='1' &&
+   new URL(req.url).hostname==='gada-cafe-operations-pilot.ovoidaloes256.chatgpt.site' &&
+   typeof env.TEST_ROLE_PINS==='string' && env.TEST_ROLE_PINS.length>0;
+}
 async function login(req:Request,env:AuthEnv,b:Record<string,unknown>){
  const username=loginKey(b.username),credential=b.credential,now=Date.now();
  if(!username||username.length>120||typeof credential!=='string'||!credential||encoder.encode(credential).length>72)return error('Check your login details.',401);
- const account=await env.DB.prepare('SELECT * FROM staff WHERE username=?').bind(username).first<Staff>();
+ const testing=testSignInEnabled(req,env) && roles.includes(username as Role);
+ const alias: {id:string;hash:string}|undefined=testing?JSON.parse(String(env.TEST_ROLE_PINS))[username]:undefined;
+ const account=alias
+   ?await env.DB.prepare('SELECT * FROM staff WHERE id=? AND role=? AND auth_version=1').bind(alias.id,username).first<Staff>()
+   :await env.DB.prepare('SELECT * FROM staff WHERE username=?').bind(username).first<Staff>();
  if(account?.active&&account.locked_until>now)return error('Login locked. Try again in 15 minutes.',429);
- const ok=await bcrypt.compare(credential,account?.active?account.credential_hash:blankHash);
- const step=ok&&account?.totp_secret?await totpStep(account.totp_secret,b.code,now):-1;
- if(!account?.active||!ok||((account.role==='owner'||account.totp_secret)&&(step<0||step<=account.last_otp))){
+ const ok=await bcrypt.compare(credential,account?.active?(alias?.hash??account.credential_hash):blankHash);
+ const step=!alias&&ok&&account?.totp_secret?await totpStep(account.totp_secret,b.code,now):-1;
+ if(!account?.active||!ok||(!alias&&(account.role==='owner'||account.totp_secret)&&(step<0||step<=account.last_otp))){
   if(account?.active)await env.DB.batch([
    env.DB.prepare('UPDATE staff SET locked_until=CASE WHEN (CASE WHEN locked_until>0 THEN 0 ELSE failed_attempts END)+1>=5 THEN ? ELSE 0 END, failed_attempts=(CASE WHEN locked_until>0 THEN 0 ELSE failed_attempts END)+1 WHERE id=? AND locked_until<=? AND auth_version=?').bind(now+15*60000,account.id,now,account.auth_version),
    audit(env,req,account,'login_failed','staff',account.id)]);
@@ -72,7 +81,7 @@ async function login(req:Request,env:AuthEnv,b:Record<string,unknown>){
  }
  const token=hex(random()),session=crypto.randomUUID(),expires=now+12*hour;
  const result=await env.DB.batch([
-  env.DB.prepare('INSERT INTO staff_sessions(id,staff_id,token_hash,auth_version,created_at,expires_at,device) SELECT ?,id,?,auth_version,?,?,? FROM staff WHERE id=? AND active=1 AND auth_version=? AND locked_until<=? AND (totp_secret IS NULL OR last_otp<?)').bind(session,await hash(token),now,expires,meta(req),account.id,account.auth_version,now,step),
+  env.DB.prepare('INSERT INTO staff_sessions(id,staff_id,token_hash,auth_version,created_at,expires_at,device) SELECT ?,id,?,auth_version,?,?,? FROM staff WHERE id=? AND active=1 AND auth_version=? AND locked_until<=? AND (?=1 OR totp_secret IS NULL OR last_otp<?)').bind(session,await hash(token),now,expires,meta(req),account.id,account.auth_version,now,alias?1:0,step),
   env.DB.prepare('UPDATE staff SET failed_attempts=0, locked_until=0,last_otp=MAX(last_otp,?) WHERE id=? AND EXISTS(SELECT 1 FROM staff_sessions WHERE id=?)').bind(step,account.id,session),
   env.DB.prepare("INSERT INTO audit_log(actor_id,actor_name,role,action,entity_type,entity_id,device) SELECT id,name,role,'login','session',?,? FROM staff WHERE id=? AND EXISTS(SELECT 1 FROM staff_sessions WHERE id=?)").bind(session,meta(req),account.id,session),
   env.DB.prepare('DELETE FROM staff_sessions WHERE expires_at<=?').bind(now),
@@ -140,8 +149,8 @@ export async function authApi(req:Request,env:AuthEnv,user:User|null):Promise<Re
  if(p==='audit'&&m==='GET'){const sql:string[]=[],args:string[]=[];for(const [k,col] of [['user','actor_id'],['action','action'],['date','substr(created_at,1,10)']]){const v=url.searchParams.get(k);if(v){sql.push(col+'=?');args.push(v.slice(0,120));}}const limit=Math.min(250,Math.max(1,Number(url.searchParams.get('limit'))||100));return json({events:(await env.DB.prepare('SELECT * FROM audit_log '+(sql.length?'WHERE '+sql.join(' AND '):'')+' ORDER BY id DESC LIMIT ?').bind(...args,limit).all()).results});}
  return error('Method not allowed.',405);
 }
-export function loginPage(path:string):string {
+export function loginPage(path:string,testing=false):string {
  const portal=path.split('/')[1];const titles:Record<string,string>={admin:'Manager’s desk',kitchen:'Kitchen display',waiter:'Waiter station',rider:'Delivery shift'};
  const admin=portal==='admin';
- return `<main class="gada-signin"><link rel="stylesheet" href="/staff-auth.css"><section><img src="/brand/gada-logo.svg" width="160" height="51" alt="GADA Cafe"><h1>${titles[portal]||'Staff sign-in'}</h1><p>Sign in for your shift.</p><form id="shift-login" data-portal="${Object.hasOwn(titles,portal)?portal:'admin'}"><div id="waiter-list" class="waiter-list"></div><label>${admin?'Email':'Username'}<input required name="username" type="${admin?'email':'text'}" autocomplete="username" maxlength="120" autocapitalize="none" spellcheck="false"></label><label>${admin?'Password':'PIN'}<input name="credential" type="password" required autocomplete="current-password" ${admin?'maxlength="72"':'inputmode="numeric" pattern="[0-9]{4,6}" maxlength="6"'}></label>${admin?'<label>Authenticator code <small>Required for the owner and enrolled managers</small><input type="text" inputmode="numeric" pattern="[0-9]{6}" name="code" maxlength="6" autocomplete="one-time-code"></label>':''}<p id="login-message" role="alert"></p><button class="shift-submit" type="submit">Sign in</button></form></section></main><script src="/staff-auth.js" defer></script>`;
+ return `<main class="gada-signin"><link rel="stylesheet" href="/staff-auth.css"><section><img src="/brand/gada-logo.svg" width="160" height="51" alt="GADA Cafe"><h1>${titles[portal]||'Staff sign-in'}</h1><p>${testing?'Test mode · Enter your role and six-digit PIN.':'Sign in for your shift.'}</p><form id="shift-login" data-test-mode="${testing}" data-portal="${Object.hasOwn(titles,portal)?portal:'admin'}"><div id="waiter-list" class="waiter-list"></div><label>${admin&&!testing?'Email':'Username'}<input required name="username" type="${admin&&!testing?'email':'text'}" autocomplete="username" maxlength="120" autocapitalize="none" spellcheck="false"></label><label>${admin&&!testing?'Password':'PIN'}<input name="credential" type="password" required autocomplete="current-password" ${admin?'maxlength="72"':'inputmode="numeric" pattern="[0-9]{4,6}" maxlength="6"'}></label>${admin&&!testing?'<label>Authenticator code <small>Required for the owner and enrolled managers</small><input type="text" inputmode="numeric" pattern="[0-9]{6}" name="code" maxlength="6" autocomplete="one-time-code"></label>':''}<p id="login-message" role="alert"></p><button class="shift-submit" type="submit">Sign in</button></form></section></main><script src="/staff-auth.js?v=roles" defer></script>`;
 }

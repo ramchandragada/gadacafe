@@ -1,6 +1,6 @@
 const form = document.getElementById('shift-login');
 const message = document.getElementById('login-message');
-if (form.dataset.portal === 'waiter') {
+if (form.dataset.portal === 'waiter' && form.dataset.testMode !== 'true') {
   fetch('/ops/api/waiter-names').then(r => r.ok ? r.json() : { waiters: [] }).then(({waiters}) => {
     const list = document.getElementById('waiter-list');
     for (const waiter of waiters) {
