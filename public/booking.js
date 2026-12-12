@@ -5,6 +5,8 @@
   const feedback = $('book-feedback');
   const submit = form.querySelector('button[type="submit"]');
   const picked = new Map();
+  const fromCart = new URLSearchParams(location.search).get('cart') === '1';
+  const storageKey = 'gada.pickup.cart.v1';
   let key = crypto.randomUUID();
   let pending = false;
   const now = () => new Date(Date.now()+19800000).toISOString().slice(0,16);
@@ -38,6 +40,11 @@
     submit.textContent=dine?'Request a table':'Request a pickup';
   }
   function showPicked() {
+    if (fromCart) {
+      const entries = [...picked].map(([id,item])=>[id,item.quantity]);
+      try { localStorage.setItem(storageKey,JSON.stringify(entries)); } catch {}
+      history.replaceState(null,'',location.pathname+location.search+'#'+new URLSearchParams(entries));
+    }
     const list=$('picked-items');
     list.replaceChildren();
     let total=0;
@@ -68,9 +75,24 @@
   if (new URLSearchParams(window.location.search).get('type')?.toLowerCase() === 'takeaway') {
     fields.type.value = 'Takeaway';
   }
-  refreshTimes();changeType();setInterval(()=>{if(!pending&&!$('booking-form-panel').hidden)refreshTimes();},60000);
+  refreshTimes();changeType();
+  if (fromCart && fields.type.value==='Takeaway') {
+    const options = new Map([...$('pick-item').options].map(opt=>[opt.value,opt]));
+    for (const [selection,value] of new URLSearchParams(location.hash.slice(1))) {
+      const opt=options.get(selection), quantity=Number(value);
+      if (!opt || !opt.value || !Number.isInteger(quantity) || quantity<1 || quantity>99) continue;
+      const [id,variant]=selection.split('~');
+      picked.set(selection,{id,variant:Number(variant),quantity,name:opt.dataset.name,price:Number(opt.dataset.price)});
+    }
+    showPicked();
+  }
+  setInterval(()=>{if(!pending&&!$('booking-form-panel').hidden)refreshTimes();},60000);
 
   function success(b) {
+    if(fromCart && b.type==='Takeaway') {
+      try { localStorage.removeItem(storageKey); } catch {}
+      history.replaceState(null,'',location.pathname+'?type=takeaway');
+    }
     $('booking-form-panel').hidden=true;
     const area=$('booking-success');area.hidden=false;
     const heading=make('h2','Thank you, '+b.name+'!'); heading.tabIndex=-1;
