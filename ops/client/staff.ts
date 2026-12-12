@@ -1,6 +1,6 @@
 import {$,api,app,blank,btn,close,field,h,metric,money,note,portal,reportError,role,staffId,state,tab,title} from './staff-ui';
 import type {Order,Ticket,Table,Catalog,Staff,Settings} from './staff-ui';
-import {openOrder,orderAction,orderFilter,orderSubmit,orderToolbar,pendingAlerts,renderOrders,renderTables,selected} from './staff-orders';
+import {loadPickups,openOrder,orderAction,orderFilter,orderSubmit,orderToolbar,pendingAlerts,renderOrders,renderTables,selected} from './staff-orders';
 import {lineSubmit,pickInput,pickerAction,replay} from './staff-picker';
 import {kitchenAction,kitchenFilter,renderKitchen,stationBar} from './staff-kitchen';
 import {management,manageAction,manageSubmit} from './staff-management';
@@ -14,6 +14,7 @@ async function refresh(force=false){
  else{
  const orders=portal!=='kitchen',tables=portal==='waiter'||portal==='admin',kots=portal==='kitchen';
  const jobs:Promise<void>[]=[];
+ if(portal==='admin'&&tab==='orders')jobs.push(loadPickups());
  if(orders)jobs.push(api<{orders:Order[]}>('orders').then(v=>{state.orders=v.orders;}));
  if(tables)jobs.push(api<{tables:Table[]}>('tables').then(v=>{state.tables=v.tables;}));
  if(kots)jobs.push(api<{kots:Ticket[]}>('kots').then(v=>{state.kots=v.kots;}));
@@ -31,6 +32,7 @@ async function refresh(force=false){
  }
  if(!document.activeElement?.closest('#staff-utility')||force)changed('staff-utility',util);
  if(!document.activeElement?.closest('#staff-content form')||force)changed('staff-content',content);
+ if(first&&tab==='reservations'&&/^#pickup-\d+$/.test(location.hash))document.getElementById(location.hash.slice(1))?.scrollIntoView({block:'center'});
  $('staff-content').setAttribute('aria-busy','false');$('staff-live').textContent=sse?'Live':'Connected · 5s refresh';first=false;
  }catch(e){$('staff-live').textContent='Reconnecting…';if(first||force){reportError(e);$('staff-content').setAttribute('aria-busy','false');}}
  finally{loading=false;}
@@ -43,7 +45,7 @@ app.addEventListener('click',async e=>{const b=(e.target as Element).closest<HTM
 app.addEventListener('input',e=>{const el=e.target as HTMLInputElement;if(el.id==='staff-search'){orderFilter(el.id,el.value);return;}if(el.id==='availability-search'){kitchenFilter(el.id,el.value);return;}if(el.closest('#pick')){pickInput(el);return;}if(el.closest('#staff-order-form')&&['cash','tendered'].includes(el.name)){const f=el.form!;if($('cash-change'))$('cash-change').textContent='Change due '+money(Math.max(0,Number((f.elements.namedItem('tendered') as HTMLInputElement).value)-Number((f.elements.namedItem('cash') as HTMLInputElement).value)));}});
 app.addEventListener('change',e=>{const el=e.target as HTMLInputElement;if(el.id.startsWith('flt-'))orderFilter(el.id,el.value);if(el.id==='kds-station')kitchenFilter(el.id,el.value);});
 app.addEventListener('submit',async e=>{const f=e.target as HTMLFormElement;e.preventDefault();if(busy)return;busy=true;const b=f.querySelector<HTMLButtonElement>('button:not([type=button])');if(b)b.disabled=true;try{if(f.id==='staff-line-form')lineSubmit(f);else if(f.id==='staff-order-form')await orderSubmit(f);else if(f.id==='rider-handover'){const d=new FormData(f);await api('shift',{actual:Number(d.get('actual')),note:d.get('note')});note('Cash handover requested.');}else await manageSubmit(f);await refresh(true);}catch(err){reportError(err);}finally{busy=false;if(b)b.disabled=false;}});
-document.addEventListener('keydown',e=>{if(portal!=='admin'||tab!=='orders'||e.altKey||e.ctrlKey||e.metaKey||(e.target as Element).closest('input,textarea,select,button,form'))return;const a=({a:'accept',r:'reject',p:'bill'} as Record<string,string>)[e.key.toLowerCase()];const oid=($<HTMLDialogElement>('staff-dialog').open?selected()?.id:null)||pendingAlerts()[0]?.id;if(a&&oid){e.preventDefault();void orderAction(a,oid).catch(reportError);}});
+document.addEventListener('keydown',e=>{if(portal!=='admin'||tab!=='orders'||e.altKey||e.ctrlKey||e.metaKey||(e.target as Element).closest('input,textarea,select,button,form'))return;const a=({a:'accept',r:'reject',p:'bill'} as Record<string,string>)[e.key.toLowerCase()];const oid=($<HTMLDialogElement>('staff-dialog').open?selected()?.id:null)||pendingAlerts().find(row=>!('booking' in row))?.id;if(a&&oid){e.preventDefault();void orderAction(a,oid).catch(reportError);}});
 window.addEventListener('offline',()=>{$('staff-live').textContent='Offline';note('Offline. Waiter kitchen tickets will send when connected.');});
 window.addEventListener('online',()=>{void replay().then(()=>refresh(true)).catch(reportError);});
 void replay().catch(reportError);void refresh();setInterval(()=>void refresh(),5000);
