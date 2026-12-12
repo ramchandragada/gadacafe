@@ -4,7 +4,7 @@ const rupees=(amount:number)=>'₹'+amount.toLocaleString('en-IN',{minimumFracti
 export function orderMenuMarkup(catalog:Catalog,filter=''){
  const groups=catalog.categories.filter(c=>c.visible).map(c=>({...c,items:c.items.filter(i=>i.active&&(!filter||[c.name,i.name,i.description,...i.tags].join(' ').toLowerCase().includes(filter)))})).filter(c=>c.items.length);
  const tabs=groups.map(c=>`<a href="#co-cat-${encodeURIComponent(c.id)}">${escape(c.name)}</a>`).join('');
- const list=groups.map(c=>`<section id="co-cat-${escape(c.id)}"><h2>${escape(c.name)}</h2>${c.items.map(i=>`<article class="co-dish"><div><small class="co-diet ${i.tags.includes('check-egg') && i.diet==='Veg'?'':i.diet==='Egg'?'egg':i.diet==='Non-veg'?'meat':'veg'}">${i.tags.includes('check-egg') && i.diet==='Veg' ? 'Ask about egg' : escape(i.diet)}</small><h3>${escape(i.name)}</h3>${i.description?`<p>${escape(i.description)}</p>`:''}<strong>${rupees(i.variants.length?Math.min(...i.variants.map(v=>v.price)):i.basePrice)}${i.variants.length>1?' onwards':''}</strong></div><button type="button" class="co-secondary" data-add="${escape(i.id)}" ${!i.availableNow?'disabled':''} aria-label="${i.availableNow?'Add':'Unavailable:'} ${escape(i.name)}">${i.availableNow?'Add':'Not available right now'}</button></article>`).join('')}</section>`).join('')||'<p>No dishes match your search.</p>';
+ const list=groups.map(c=>`<section id="co-cat-${escape(c.id)}"><h2>${escape(c.name)}</h2>${c.items.map(i=>`<article class="co-dish"><div><small class="co-diet ${i.tags.includes('check-egg') && i.diet==='Veg'?'':i.diet==='Egg'?'egg':i.diet==='Non-veg'?'meat':'veg'}">${i.tags.includes('check-egg') && i.diet==='Veg' ? 'Ask about egg' : escape(i.diet)}</small><h3>${escape(i.name)}</h3>${i.description?`<p>${escape(i.description)}</p>`:''}<strong>${rupees(i.variants.length?Math.min(...i.variants.map(v=>v.price)):i.basePrice)}${i.variants.length>1?' onwards':''}</strong></div><div class="co-product"><img width="120" height="110" loading="lazy" decoding="async" src="${escape(i.image || c.image)}" alt=""><div class="co-product-actions" data-id="${escape(i.id)}"><button type="button" class="co-secondary" data-add="${escape(i.id)}" ${!i.availableNow?'disabled':''} aria-label="${i.availableNow?'Add':'Unavailable:'} ${escape(i.name)}">${i.availableNow?'Add':'Not available right now'}</button></div></div></article>`).join('')}</section>`).join('')||'<p>No dishes match your search.</p>';
  return {tabs,list};
 }
 export function storeNotice(catalog:Catalog,delivery=true,now=Date.now()){
@@ -26,7 +26,7 @@ function order(catalog?:Catalog){
  const menu=catalog?orderMenuMarkup(catalog):{tabs:'',list:'Loading the menu…'};
  const notice=catalog?storeNotice(catalog):'';
  return `${heading('From the GADA kitchen', 'Order online')}
-<div id="co-status" role="status" ${notice?'':'hidden'}>${escape(notice)}</div>
+<p class="co-fine">Food images are illustrative.</p><div id="co-status" role="status" ${notice?'':'hidden'}>${escape(notice)}</div>
 <div class="co-layout"><section><label class="co-search">Find a dish<input type="search" id="co-search" placeholder="Search chai, bun maska, pulao…" autocomplete="off"></label>
 <nav id="co-cats" aria-label="Menu categories">${menu.tabs}</nav><div id="co-items" aria-live="polite" data-revision="${catalog?.revision??0}">${menu.list}</div></section>
 <aside class="co-aside"><h2>Your order</h2><div id="co-mini"></div></aside></div>
@@ -51,5 +51,5 @@ export function customerPage(path: string,catalog?:Catalog): string | null {
   else if (/^\/track\/[\w-]+$/.test(path)) content = heading('From our kitchen', 'Track your order') + '<div id="co-track" aria-live="polite">Loading your order…</div>';
   else if (/^\/order\/[\w-]+\/receipt$/.test(path)) content = heading('GADA Cafe · Solapur', 'Your receipt') + '<div id="co-receipt" aria-live="polite">Loading receipt…</div>';
   else return null;
-  return `<link rel="stylesheet" href="/customer.css"><div id="co" class="wrap">${content}</div><script type="module" src="/ops-customer.js?v=2"></script>`;
+  return `<link rel="stylesheet" href="/customer.css?v=photo1"><div id="co" class="wrap">${content}</div><script type="module" src="/ops-customer.js?v=photo1"></script>`;
 }

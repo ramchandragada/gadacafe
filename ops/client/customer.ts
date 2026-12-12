@@ -72,7 +72,20 @@ function persist(){
 function simpleLines(){
  return cart.map(l=>{const x=lineText(l);return `<div class="co-line"><div><b>${l.quantity} × ${esc(x.name)}</b><small>${esc(x.options)}</small>${l.note?`<small>${esc(l.note)}</small>`:''}</div><span>${money(l.quantity*unit(l))}</span></div>`}).join('');
 }
+function updateProductControls(){
+ for(const panel of document.querySelectorAll<HTMLElement>('.co-product-actions')){
+  const id=panel.dataset.id!, item=items.get(id);
+  if(!item)continue;
+  const quantity=cart.filter(line=>line.itemId===id).reduce((n,line)=>n+line.quantity,0);
+  const state=quantity+'-'+item.availableNow;
+  if(panel.dataset.state===state)continue;
+  panel.dataset.state=state;
+  const name=esc(item.name), key=esc(id);
+  panel.innerHTML=quantity?`<div class="co-product-step"><button type="button" data-product-minus="${key}" aria-label="Decrease ${name}">−</button><strong>${quantity}</strong><button type="button" data-product-plus="${key}" aria-label="Increase ${name}" ${item.availableNow?'':'disabled'}>+</button></div>${item.variants.length||item.modifierGroups.length?`<button type="button" class="co-customize" data-add="${key}" ${item.availableNow?'':'disabled'}>Customize</button>`:''}`:`<button type="button" class="co-secondary" data-add="${key}" aria-label="Add ${name}" ${item.availableNow?'':'disabled'}>${item.availableNow?'Add':'Sold out'}</button>`;
+ }
+}
 function renderSummary(){
+ updateProductControls();
  const {count,subtotal}=totals();
  $('#co-mini').innerHTML=count?`${simpleLines()}<div class="co-line"><strong>Item total</strong><strong>${money(subtotal)}</strong></div><button type="button" class="co-primary" data-cart>View cart</button>`:'<p>Choose a dish to start your order.</p>';
  const sticky=$<HTMLButtonElement>('#co-stick');
@@ -81,7 +94,7 @@ function renderSummary(){
 function categoryMenu(){
  const filter=$<HTMLInputElement>('#co-search').value.trim().toLowerCase();
  const {tabs,list}=orderMenuMarkup(catalog,filter);
- $('#co-cats').innerHTML=tabs;$('#co-items').innerHTML=list;
+ $('#co-cats').innerHTML=tabs;$('#co-items').innerHTML=list;updateProductControls();
 }
 const dialog=()=> $<HTMLDialogElement>('#co-sheet');
 function showSheet(content:string){$('#co-sheet-body').innerHTML=content;if(!dialog().open)dialog().showModal()}
@@ -117,6 +130,17 @@ async function initMenu(){
   try{await ready}catch{return}
   if(target.matches('.co-close'))dialog().close();
   else if(target.hasAttribute('data-add')){const i=items.get(target.dataset.add!);if(i)configureItem(i)}
+  else if(target.hasAttribute('data-product-plus')||target.hasAttribute('data-product-minus')){
+   const plus=target.hasAttribute('data-product-plus');
+   const id=(plus?target.dataset.productPlus:target.dataset.productMinus)!;
+   const matches=cart.filter(line=>line.itemId===id);
+   if(matches.length!==1){showCart();return}
+   const line=matches[0];
+   if(plus&&(!items.get(id)?.availableNow||line.quantity>=99)){showCart();return}
+   line.quantity+=plus?1:-1;
+   if(!line.quantity)cart.splice(cart.indexOf(line),1);
+   persist();
+  }
   else if(target.matches('#co-stick,[data-cart]'))showCart();
   else if(target.hasAttribute('data-remove')){cart.splice(Number(target.dataset.remove),1);persist();showCart()}
   else if(target.hasAttribute('data-step')){const i=Number(target.dataset.row);cart[i].quantity=Math.min(99,cart[i].quantity+Number(target.dataset.step));if(cart[i].quantity<1)cart.splice(i,1);persist();showCart()}
@@ -295,7 +319,7 @@ async function initReceipt(token:string){
 async function start(){
  try{
   const p=location.pathname;
-  if(p==='/order')await initMenu();
+  if(p==='/order'||p==='/menu')await initMenu();
   else if(p==='/checkout')await initCheckout();
   else if(p.startsWith('/track/'))await initTrack(decodeURIComponent(p.split('/')[2]));
   else if(p.endsWith('/receipt'))await initReceipt(decodeURIComponent(p.split('/')[2]));

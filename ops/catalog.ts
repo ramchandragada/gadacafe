@@ -1,3 +1,5 @@
+import baseMenu from '../lib/menu.json';
+const photographedItems = new Set(baseMenu.flatMap(category => category.items.map(item => item.id)));
 import type { Env, Statement, User } from './types';
 import { initialCatalogStatements } from './catalog-seed';
 
@@ -78,7 +80,7 @@ export async function getCatalog(env:Env,includeInactive=false):Promise<Catalog>
     if (!category || !includeInactive && !r.active) continue;
     const id=String(r.id);
     const linked=modifierGroups.filter(g=>g.itemIds.includes(id));
-    const item:CatalogItem={id,categoryId:category.id,name:String(r.name),description:String(r.description),image:String(r.image),diet:r.diet as Diet,
+    const item:CatalogItem={id,categoryId:category.id,name:String(r.name),description:String(r.description),image:String(r.image)||(photographedItems.has(id)?'/images/products/'+id+'.webp':category.image),diet:r.diet as Diet,
       basePrice:Number(r.base_price)/100,active:Boolean(r.active),availableNow:Boolean(r.available_now),sortOrder:Number(r.sort_order),tags:JSON.parse(String(r.tags)),
       variants:[],modifierGroupIds:linked.map(g=>g.id),modifierGroups:modifierGroups.filter(g=>g.categoryIds.includes(category.id)||g.itemIds.includes(id))};
     byItem.set(id,item);
@@ -134,7 +136,7 @@ function choices(v:unknown):Variant[]{
   if(new Set(options.map(o=>o.id)).size!==options.length || new Set(options.map(o=>o.label)).size!==options.length)fail('Options must be unique.');
   return options;
 }
-function imagePath(v:unknown):string {const p=str(v,400,false);if(p && !/^\/(?:images|ops\/api\/catalog\/images)\/[A-Za-z0-9_-]+(?:\.webp)?$/.test(p))fail('Use an uploaded menu image.');return p;}
+function imagePath(v:unknown):string {const p=str(v,400,false);if(p && !/^\/(?:images(?:\/products)?|ops\/api\/catalog\/images)\/[A-Za-z0-9_-]+(?:\.webp)?$/.test(p))fail('Use an uploaded menu image.');return p;}
 function validateSettings(s:Settings,simulation:boolean) {
   for(const key of ['cafeName','address','phone','email','upiPayeeName'] as const)str(s[key],200);
   for(const key of ['grievanceName','grievancePhone','grievanceEmail','fssaiNumber','gstin','upiVpa'] as const)str(s[key],130,false);
