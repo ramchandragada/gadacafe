@@ -214,9 +214,13 @@ async function mutate(env:Env,r:Row,body:Body,user:RoleUser,a:Actor,byToken=fals
   else requireRole(user,'owner','manager');
   if(!transitionAllowed(r.channel,old,dest)&&!(r.channel==='dine-in'&&old==='open'&&dest==='bill_requested'&&active.length))fail(409,'This status change is unavailable.');
   if(dest==='out_for_delivery'&&!r.rider_id)fail(409,'Assign a rider before dispatch.');
-  if(['cancelled','rejected'].includes(dest))condition(reason,'A reason is required.');
+  if(['cancelled','rejected'].includes(dest)){
+   if(!mutable)fail(409,'This payment must be resolved before cancellation.');
+   condition(reason,'A reason is required.');
+  }
   if(dest==='accepted'){statements.push(...await ticketExisting(env,r,a));if(body.prepMinutes!==undefined){const minutes=Number(body.prepMinutes);condition(Number.isInteger(minutes)&&minutes>=1&&minutes<=360,'Enter 1–360 minutes.');statements.push(stmt(env,'UPDATE orders SET eta_minutes=? WHERE id=?',minutes,r.id));}}
   if(dest==='preparing'||dest==='ready')statements.push(stmt(env,`UPDATE order_items SET status=?,updated_at=? WHERE order_id=? AND status IN ('queued','preparing')`,dest,now(),r.id));
+  if(dest==='bill_requested'&&active.some(i=>['queued','preparing'].includes(i.status)))fail(409,'Wait for the kitchen to finish before requesting the bill.');
   if(dest==='bill_requested'){if(!active.length)fail(409,'Add an item before requesting the bill.');statements.push(stmt(env,"UPDATE dining_tables SET status='bill_requested' WHERE order_id=?",r.id),...invoiceStatements(env,r));}
   newStatus=dest;
  }else if(action==='assign'){
@@ -288,7 +292,9 @@ async function mutate(env:Env,r:Row,body:Body,user:RoleUser,a:Actor,byToken=fals
  }else if(action==='settle'){
   requireRole(user,'owner','manager','rider','waiter');if(!key)fail(400,'An action key is required.');
   if(user?.role==='waiter'&&!(await getCatalog(env)).settings.waitersCanSettle)fail(403,'The counter must settle this bill.');
-  if(!['delivered','picked_up','bill_requested'].includes(old)||r.payment_status!=='unpaid')fail(409,'Complete fulfilment or request the bill before settlement.');
+  const delivering=body.deliver===true;
+  if(delivering&&(old!=='out_for_delivery'||r.channel!=='delivery'))fail(409,'Dispatch the order before recording delivery.');
+  if((!delivering&&!['delivered','picked_up','bill_requested'].includes(old))||r.payment_status!=='unpaid')fail(409,'Complete fulfilment or request the bill before settlement.');
   const payments=body.payments;if(!Array.isArray(payments)||!payments.length||payments.length>10)fail(400,'Enter the payment amounts.');
   let sum=0;const modes=new Set<string>();
   for(const raw of payments){const p=object(raw),mode=str(p.mode),amount=Number(p.amount),pennies=money(amount),utr=str(p.utr,40);condition(['cash','upi'].includes(mode)&&Number.isFinite(amount)&&pennies>0&&Math.abs(amount*100-pennies)<0.00001,'Specify a valid cash or UPI amount.');
@@ -300,7 +306,12 @@ async function mutate(env:Env,r:Row,body:Body,user:RoleUser,a:Actor,byToken=fals
   const mode=modes.size===1?[...modes][0]:'split';
   const pending=modes.has('upi')&&!manager(user);
   statements.push(...invoiceStatements(env,r),stmt(env,'UPDATE orders SET payment_mode=?,payment_status=? WHERE id=?',mode,pending?'pending verification':'paid',r.id));
-  if(!pending)newStatus='closed';after={paymentMode:mode,amount:rupees(sum),pendingVerification:pending};
+  if(delivering){
+   if(pending)newStatus='delivered';
+   else statements.push(timeline(env,r.id,'delivered',a.name,''));
+  }
+  if(!pending)newStatus='closed';
+  after={paymentMode:mode,amount:rupees(sum),pendingVerification:pending};
  }else if(action==='verify'){
   requireRole(user,'owner','manager');
   if(r.payment_status!=='pending verification'||!['delivered','picked_up','bill_requested'].includes(old))fail(409,'This payment is not awaiting verification.');
@@ -346,10 +357,10 @@ async function kitchenAction(env:Env,id:string,body:Body,user:RoleUser,a:Actor){
 async function listTickets(env:Env,user:RoleUser){
  requireRole(user,'owner','manager','kitchen');
  type Ticket={id:string;number:string;orderId:string;orderNumber:string;station:string;channel:string;orderStatus:string;tableNumber:string|null;waiterName:string|null;createdAt:string};
- const rows=await all<Ticket>(env,`SELECT k.id,k.number,k.order_id orderId,o.number orderNumber,k.station,o.channel,o.status orderStatus,t.number tableNumber,w.name waiterName,k.created_at createdAt FROM kots k JOIN orders o ON o.id=k.order_id LEFT JOIN dining_tables t ON t.id=o.table_id LEFT JOIN staff w ON w.id=o.waiter_id WHERE o.status NOT IN ('closed','cancelled','rejected','merged') OR o.updated_at>? ORDER BY k.seq`,new Date(Date.now()-3*3600000).toISOString());
+ const rows=await all<Ticket>(env,`SELECT k.id,k.number,k.order_id orderId,o.number orderNumber,k.station,o.channel,o.status orderStatus,t.number tableNumber,w.name waiterName,k.created_at createdAt FROM kots k JOIN orders o ON o.id=k.order_id LEFT JOIN dining_tables t ON t.id=o.table_id LEFT JOIN staff w ON w.id=o.waiter_id WHERE o.status NOT IN ('cancelled','rejected','merged') AND (o.status!='closed' OR o.updated_at>?) ORDER BY k.seq`,new Date(Date.now()-3*3600000).toISOString());
  const tickets=new Map(rows.map(r=>[r.id,{...r,items:[] as ReturnType<typeof itemData>[]}]));
  if(tickets.size){
-  const items=await all<ItemRow>(env,"SELECT i.* FROM order_items i JOIN orders o ON o.id=i.order_id WHERE i.kot_id IS NOT NULL AND (o.status NOT IN ('closed','cancelled','rejected','merged') OR o.updated_at>?) ORDER BY i.rowid",new Date(Date.now()-3*3600000).toISOString());
+  const items=await all<ItemRow>(env,"SELECT i.* FROM order_items i JOIN orders o ON o.id=i.order_id WHERE i.kot_id IS NOT NULL AND (o.status NOT IN ('cancelled','rejected','merged') AND (o.status!='closed' OR o.updated_at>?)) ORDER BY i.rowid",new Date(Date.now()-3*3600000).toISOString());
   for(const i of items)tickets.get(i.kot_id!)?.items.push(itemData(i));
  }
  return response({kots:[...tickets.values()]});

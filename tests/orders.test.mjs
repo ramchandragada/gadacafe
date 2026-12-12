@@ -46,8 +46,9 @@ test('transactional delivery, role protection, table add-ons, split settlement, 
   assert.equal((await request('track/'+order.token)).order.status,'ready');
   await act(order.id,{action:'assign',riderId:'rider'});
   await act(order.id,{action:'status',status:'out_for_delivery'},roles.rider);
-  await act(order.id,{action:'status',status:'delivered'},roles.rider);
-  const settle={action:'settle',idempotencyKey:crypto.randomUUID(),payments:[{mode:'upi',amount:246,utr:'1234'}]};
+  await act(order.id,{action:'settle',deliver:true,idempotencyKey:crypto.randomUUID(),payments:[{mode:'upi',amount:246,utr:'x'}]},roles.rider,400);
+  assert.equal((await request('track/'+order.token)).order.status,'out_for_delivery');
+  const settle={action:'settle',deliver:true,idempotencyKey:crypto.randomUUID(),payments:[{mode:'upi',amount:246,utr:'1234'}]};
   assert.equal((await act(order.id,settle,roles.rider)).order.paymentStatus,'pending verification');
   await act(order.id,{action:'verify',idempotencyKey:crypto.randomUUID()},roles.rider,403);
   assert.equal((await act(order.id,{action:'verify',idempotencyKey:crypto.randomUUID()})).order.paymentStatus,'paid');
@@ -61,6 +62,7 @@ test('transactional delivery, role protection, table add-ons, split settlement, 
   const batch={action:'add',items:[{itemId:'akuri-parsi-bhurji',quantity:1},{itemId:'chicken-berry-pulao',quantity:1},{itemId:'tea',quantity:2}],idempotencyKey:crypto.randomUUID()};
   await act(table.id,batch,roles.waiter);await act(table.id,batch,roles.waiter);
   await act(table.id,{action:'add',items:[{itemId:'caramel-custard',quantity:1}],idempotencyKey:crypto.randomUUID()},roles.waiter);
+  await act(table.id,{action:'status',status:'bill_requested'},roles.waiter,409);
   const tableKots=(await request('kots',null,roles.kitchen)).kots.filter(k=>k.orderId===table.id);
   assert.equal(tableKots.length,3);for(const k of tableKots)await request('kots/'+k.id+'/action',{action:'bump'},roles.kitchen);
   const billed=(await act(table.id,{action:'status',status:'bill_requested'},roles.waiter)).order;
