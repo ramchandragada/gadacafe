@@ -293,7 +293,9 @@ export async function catalogApi(req:Request,env:Env,user:User|null):Promise<Res
     const all=url.searchParams.get('all')==='1';
     if(all&&!admin(user))return json({error:'Manager access required.'},403);
     const c=await getCatalog(env,all);
-    return json(all?c:{...c,settings:publicSettings(c.settings)});
+    if(all)return json(c);
+    const settings=publicSettings(c.settings);
+    return json({...c,settings:user?.role==='waiter'?{...settings,waitersCanSettle:c.settings.waitersCanSettle}:settings});
   }
   if(req.method==='GET'&&path==='settings'){
     const s=await getSettings(env);return json(admin(user)?{settings:s,launchMissing:launchMissing(s)}:{settings:publicSettings(s)});

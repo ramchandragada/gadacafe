@@ -4,7 +4,7 @@ import type {Order,Ticket,Line} from './staff-ui';
 import {picker} from './staff-picker';
 let selectedOrder:Order|null=null,filterChannel='',filterStatus='',filterPay='',filterRider='',search='',list=false,myTables=false,acknowledged=new Set<string>();
 export const selected=()=>selectedOrder;
-const terminal=['closed','cancelled','rejected'];
+const terminal=['closed','cancelled','rejected','merged'];
 function elapsed(o:Order){const mins=age(o.createdAt),target=o.prepMinutes||Number(state.settings.defaultPrepMinutes)||15;return `<span class="chip ${mins>=1.5*target?'late':mins>target?'warn':''}">${mins} min</span>`;}
 interface Pickup {
  id:number; number:string; name:string; phone:string; day:string; slot:string;
@@ -38,8 +38,9 @@ export function renderOrders(){const all=boardRows();const rows=all.filter(o=>(!
  const today=all.filter(o=>'booking' in o?o.booking.day===istDay():new Date(new Date(o.createdAt).getTime()+19800000).toISOString().slice(0,10)===istDay()),sales=today.filter(o=>o.status==='closed'),revenue=sales.reduce((n,o)=>n+o.total,0);
  const summary=`<div class="metric-strip">${metric('Orders today',today.length)}${metric('Closed sales',money(revenue))}${metric('Average closed bill',money(sales.length?revenue/sales.length:0))}${metric('Awaiting acceptance',all.filter(o=>o.status==='placed').length)}${metric('Open tables',state.tables.filter(t=>t.orderId).length)}</div>`;
  if(list)return summary+(rows.length?rows.map(o=>'booking' in o?pickupCard(o.booking):`<div class="line"><div><strong>${h(o.number)}</strong> · ${h(title(o.channel))} · ${h(title(o.status))}<br>${h(o.name)} · ${money(o.total)}</div>${btn('order','Details',o.id)}</div>`).join(''):blank('No matching orders.'));
- const lanes=[['New',['placed']],['Accepted / preparing',['open','accepted','preparing','kot_sent','bill_requested']],['Ready',['ready']],['Out for delivery',['out_for_delivery']],['Completed today',['delivered','picked_up',...terminal]]] as const;
- return summary+`<div class="board">${lanes.map(([name,statuses])=>{const matched=rows.filter(o=>(statuses as readonly string[]).includes(o.status)&&(name!=='Completed today'||today.some(t=>t.id===o.id)));return `<section class="lane"><h2>${name} · ${matched.length}</h2>${matched.map(boardCard).join('')||'<small>No orders</small>'}</section>`;}).join('')}</div>`;
+ const awaiting=(row:BoardRow)=>!('booking' in row)&&['bill_requested','delivered','picked_up'].includes(row.status);
+ const lanes=[['New',['placed']],['Accepted / preparing',['open','accepted','preparing','kot_sent']],['Ready',['ready']],['Out for delivery',['out_for_delivery']],['Awaiting payment',['bill_requested','delivered','picked_up']],['Completed today',['picked_up',...terminal]]] as const;
+ return summary+`<div class="board">${lanes.map(([name,statuses])=>{const matched=rows.filter(o=>(name==='Awaiting payment')===awaiting(o)&&(statuses as readonly string[]).includes(o.status)&&(name!=='Completed today'||today.some(t=>t.id===o.id)));return `<section class="lane"><h2>${name} · ${matched.length}</h2>${matched.map(boardCard).join('')||'<small>No orders</small>'}</section>`;}).join('')}</div>`;
 }
 export function orderFilter(id:string,value:string){if(id==='staff-search')search=value;if(id==='flt-channel')filterChannel=value;if(id==='flt-status')filterStatus=value;if(id==='flt-pay')filterPay=value;if(id==='flt-rider')filterRider=value;$('staff-content').innerHTML=renderOrders();}
 export function renderTables(){const tables=state.tables.filter(t=>!myTables||!t.orderId||String(t.waiterId)===staffId);return `<div class="actions">${btn('my-tables',myTables?'Show all tables':'Show mine and free tables')}</div><div class="grid">${tables.map(t=>`<article class="card"><span class="chip">${h(title(t.status))}</span><h2>Table ${h(t.number)}</h2><p>${h(t.area)} · ${h(t.seats)} seats${t.orderId?`<br>${h(t.guests)} guests · ${h(t.waiterName)}<br>${money(t.total)} · ${age(t.createdAt||'')} min`:''}</p>${t.readyCount?`<p><strong>${h(t.readyCount)} ready to serve</strong></p>`:''}${t.orderId?btn('table-order','View table',t.orderId,true):t.status==='cleaning'?btn('free','Mark clean and free',t.id):btn('open-table','Open table',t.id,true)}</article>`).join('')||blank('No tables available.')}</div>`;}
@@ -58,9 +59,12 @@ function buttons(o:Order){const admin=['owner','manager'].includes(role),b=(a:st
  if((admin||role==='rider'||(role==='waiter'&&state.settings.waitersCanSettle))&&['delivered','picked_up','bill_requested'].includes(o.status)&&o.paymentStatus==='unpaid')aa.push(b('settle','Record payment'));
  if(o.paymentStatus==='pending verification'&&admin)aa.push(b('verify','Verify UPI and close'));
  if(o.upiUrl&&o.paymentStatus==='unpaid')aa.push(b('pay-qr','Show UPI QR'));
- if(admin&&!terminal.includes(o.status))aa.push(b('discount','Apply discount'),b('cancel','Cancel order'));
+ if(admin&&!terminal.includes(o.status)&&o.paymentStatus==='unpaid'){
+  if(!o.invoiceNumber)aa.push(b('discount','Apply discount'));
+  if(['placed','open','kot_sent','accepted','preparing','ready','bill_requested'].includes(o.status))aa.push(b('cancel','Cancel order'));
+ }
  if(admin&&o.paymentStatus==='paid')aa.push(b('refund','Record refund'));
- if(admin&&o.channel==='dine-in'&&!terminal.includes(o.status))aa.push(b('transfer','Transfer table'),b('merge','Merge tables'),b('split','Split bill'));
+ if(admin&&o.channel==='dine-in'&&!terminal.includes(o.status)&&o.paymentStatus==='unpaid')aa.push(b('transfer','Transfer table'),b('merge','Merge tables'),b('split','Split bill'));
  if(admin)aa.push(b('order-kots','Print kitchen tickets'));aa.push(b('bill','Print bill'));return aa.join('');}
 export async function openOrder(id:string){const {order:o}=await api<{order:Order}>('orders/'+encodeURIComponent(id));selectedOrder=o;acknowledged.add(o.id);
  const edit=o.items.filter(i=>!terminal.includes(o.status)&&i.status!=='voided'&&(i.status==='ready'&&o.channel==='dine-in'||role==='manager'||role==='owner'||role==='waiter')).map(i=>`<div class="line"><span>${h(i.name)} · ${h(title(i.status))}</span><span>${i.status==='ready'&&o.channel==='dine-in'?btn('serve','Serve',i.id):''}${role!=='rider'&&i.status!=='served'?btn('void','Void',i.id):''}</span></div>`).join('');
@@ -94,8 +98,7 @@ export async function orderSubmit(f:HTMLFormElement){const data=new FormData(f),
  if(op==='split'){const count=Number(v('count')),groups:string[][]=Array.from({length:count},()=>[]);if(v('method')==='by item')for(const i of selectedOrder!.items.filter(i=>i.status!=='voided')){const group=groups[Number(v('share-'+i.id))-1];if(!group)throw new Error('Each share number must be within the chosen number of shares.');group.push(i.id);}const result=await api<{shares:number[];total:number}>(path,v('method')==='equal'?{action:'split',count}:{action:'split',groups});modal('Bill shares',result.shares.map((s,i)=>`<div class="line"><span>Share ${i+1}</span><strong>${money(s)}</strong></div>`).join('')+btn('order','Back to order',id));return;}
  if(op==='merge'){await api(path,{action:'merge',sourceOrderId:v('sourceOrderId'),idempotencyKey:f.dataset.key||(f.dataset.key=crypto.randomUUID())});await openOrder(id);return;}
  if(op==='settle'||op==='deliver'){const cash=Number(v('cash')),upi=Number(v('upi')),tendered=v('tendered');if(!selectedOrder||Math.abs(cash+upi-selectedOrder.total)>.009)throw new Error('Payment amounts must add up to the order total.');if(tendered&&Number(tendered)<cash)throw new Error('Cash tendered is below the cash payment.');
- if(op==='deliver'&&selectedOrder.status==='out_for_delivery'){await api(path,{action:'status',status:'delivered'});selectedOrder.status='delivered';}
- payload={action:'settle',payments:[...(cash?[{mode:'cash',amount:cash}]:[]),...(upi?[{mode:'upi',amount:upi,utr:v('utr')}]:[])],idempotencyKey:f.dataset.key||(f.dataset.key=crypto.randomUUID())};
+ payload={action:'settle',deliver:op==='deliver',payments:[...(cash?[{mode:'cash',amount:cash}]:[]),...(upi?[{mode:'upi',amount:upi,utr:v('utr')}]:[])],idempotencyKey:f.dataset.key||(f.dataset.key=crypto.randomUUID())};
  }else if(['reject','cancel','accept'].includes(op)){payload={action:'status',status:op==='reject'?'rejected':op==='cancel'?'cancelled':'accepted',reason:v('reason'),prepMinutes:Number(v('prepMinutes'))||undefined};}
  else if(op==='verify')payload={action:'verify',idempotencyKey:f.dataset.key||(f.dataset.key=crypto.randomUUID())};
  else payload={action:op,itemId:f.dataset.item,reason:v('reason'),amount:Number(v('amount')),tableId:v('tableId'),riderId:v('riderId')};
