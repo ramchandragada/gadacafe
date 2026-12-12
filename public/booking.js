@@ -11,22 +11,36 @@
   const message = text => { feedback.textContent = text; };
   const make = (tag,text) => { const el=document.createElement(tag); el.textContent=text; return el; };
 
+  const slotTimes = Array.from({length:48}, (_, index) =>
+    String(Math.floor(index / 2)).padStart(2, '0') + (index % 2 ? ':30' : ':00')
+  );
+  let renderedSlots = '';
   function refreshTimes() {
-    const stamp=now();
-    const today=stamp.slice(0,10);
-    fields.day.min=today;
-    if (!fields.day.value) fields.day.value=today;
-    const current=fields.slot.value;
-    const slots=Array.from({length:48},(_,i)=>{
-      const value=String(Math.floor(i/2)).padStart(2,'0')+':'+(i%2?'30':'00');
-      const option=new Option(value,value);
-      option.disabled=fields.day.value+'T'+value <= stamp;
-      return option;
-    });
-    fields.slot.replaceChildren(new Option('Choose a time',''),...slots);
-    fields.slot.value=slots.some(o=>o.value===current&&!o.disabled)?current:'';
-    if(slots.every(o=>o.disabled)) fields.slot.options[0].textContent='Choose a later date';
+    const stamp = now();
+    const today = stamp.slice(0, 10);
+    const tomorrow = new Date(Date.parse(today) + 86400000).toISOString().slice(0, 10);
+    const earliest = stamp.slice(11) >= '23:30' ? tomorrow : today;
+    fields.day.min = earliest;
+    const advanced = fields.day.value < earliest;
+    if (advanced) fields.day.value = earliest;
+    const day = fields.day.value;
+    const available = slotTimes.filter(time => day + 'T' + time > stamp);
+    const signature = day + available[0];
+    $('slot-hint').textContent = day === tomorrow && earliest === tomorrow
+      ? 'Today’s slots have ended. Showing tomorrow’s times from midnight.' : '';
+    if (signature === renderedSlots && !advanced) return;
+    renderedSlots = signature;
+    const current = fields.slot.value;
+    const prompt = new Option('Choose a time', '');
+    prompt.disabled = true;
+    fields.slot.replaceChildren(prompt, ...available.map(time => new Option(time, time)));
+    fields.slot.value = !advanced && available.includes(current) ? current : '';
   }
+  window.addEventListener('pageshow', refreshTimes);
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) refreshTimes();
+  });
+  fields.slot.addEventListener('focus', refreshTimes);
   function changeType() {
     const dine=fields.type.value==='Dine-in';
     const options=$('pickup-options');
