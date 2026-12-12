@@ -28,6 +28,12 @@ export async function managementApi(req:Request,env:Env,user:User|null):Promise<
   if(row.phone)statements.push(db.prepare("DELETE FROM customers WHERE phone=? AND name='Operations rehearsal' AND blocked=0 AND NOT EXISTS(SELECT 1 FROM orders WHERE phone=?)").bind(row.phone,row.phone));
   await db.batch(statements);return json({removed:true});
  }
+ if(p==='/reservations/pickups'&&req.method==='GET'){
+  const {results}=await db.prepare(`SELECT id,printf('GC-%04d',id) number,name,phone,day,slot,note,value,status,items,created
+    FROM gada_bookings WHERE type='Takeaway' AND (status IN ('New','Confirmed') OR day=?)
+    ORDER BY day,slot,id`).bind(today()).all();
+  return json({bookings:results.map(row=>({...row,items:JSON.parse(String(row.items))}))});
+ }
  if(p==='/reservations'&&req.method==='GET'){
   const day=u.searchParams.get('date')||today();if(!validDate(day))return json({error:'Invalid date.'},400);
   const {results}=await db.prepare("SELECT id,printf('GC-%04d',id) number,name,phone,type,day,slot,guests,note,value,status,items FROM gada_bookings WHERE day=? ORDER BY id DESC").bind(day).all();
